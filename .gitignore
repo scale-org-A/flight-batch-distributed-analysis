@@ -1,0 +1,75 @@
+# Datasets
+data/
+!data/zip
+
+# ========================
+# Maven / Java (spark/)
+# ========================
+spark/target/
+spark/dependency-reduced-pom.xml
+spark/.kotlin/
+spark/**/*.iws
+spark/**/*.iml
+spark/**/*.ipr
+spark/**/build/
+!spark/**/src/main/**/build/
+!spark/**/src/test/**/build/
+
+spark/**/*.jar
+
+# IntelliJ IDEA
+spark/.idea/
+
+# ========================
+# Docker / environment
+# ========================
+.env
+.env.*
+!.env.example
+docker-compose.override.yml
+
+keys/
+
+# ========================
+# OS / editor
+# ========================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ========================
+# Latex
+# ========================
+auxil
+*.synctex.gz
+
+docs/report/relazione.*
+!docs/report/relazione.tex
+!docs/report/relazione.pdf
+
+Report/relazione.*
+!Report/relazione.tex
+!Report/relazione.pdf
+
+Presentation/presentazione.*
+!Presentation/presentazione.tex
+!Presentation/presentazione.pdf
+
+Presentation/*.aux
+Presentation/*.fls
+Presentation/*.fdb_latexmk
+Presentation/*.log
+Presentation/*.nav
+Presentation/*.snm
+Presentation/*.toc
+Presentation/*.out
+Presentation/*.synctex.gz
+
+# ========================
+# Debug
+# ========================
+debug/

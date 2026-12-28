@@ -1,0 +1,1499 @@
+\documentclass[10pt, aspectratio=169]{beamer}
+
+\usetheme{moloch}
+\usecolortheme{default}
+
+% Sfondo bianco
+\setbeamercolor{background canvas}{bg=white}
+
+
+% --- INTEGRAZIONE DELLA LEGGENDA NEL FRAMETITLE ---
+% \setbeamercolor{section in head/foot}{fg=white!45!black!10}
+% \setbeamercolor{section in head/foot shaded}{fg=white}
+%
+% \setbeamertemplate{frametitle}{%
+%     \nointerlineskip
+%     \begin{beamercolorbox}[wd=\paperwidth, leftskip=3ex, rightskip=3ex]{frametitle}
+%     \vspace{0.8ex}
+%     \hbox to \textwidth{\tiny\insertsectionnavigationhorizontal{\textwidth}{}{}\hfill}\par
+%     \vspace{0.15ex}
+%     \usebeamerfont{frametitle}\insertframetitle\par
+%     \vspace{0.8ex}
+%     \end{beamercolorbox}
+% }
+
+
+% --- RIMOZIONE DELLE SLIDE DI SEZIONE ---
+\AtBeginSection{} % Distrugge la creazione automatica del frame per le sezioni
+\makeatletter
+\setbeamertemplate{section page}{}
+\def\beamer@aftersections{}{}
+\makeatother
+
+
+\usepackage[italian]{babel}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{alltt}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{listings}
+\usepackage{mathtools}
+
+% --- CONFIGRUAZIONE PER PYTHON CODE ---
+\definecolor{pyKeyword}{RGB}{0,90,180}
+\definecolor{pyString}{RGB}{3,110,10}
+\definecolor{pyComment}{RGB}{120,120,120}
+\definecolor{pyOperator}{RGB}{180,0,90}
+
+% --- CONFIGURAZIONE PER JAVA CODE ---
+\definecolor{jvKeyword}{RGB}{166, 29, 41}
+\definecolor{jvString}{RGB}{3, 47, 98}
+\definecolor{jvComment}{RGB}{106, 115, 125}
+
+\definecolor{sparkRddColor}{RGB}{227, 98, 9}
+\definecolor{sparkDfColor}{RGB}{128, 0, 128}
+\definecolor{sparkGenericColor}{RGB}{0, 102, 204}
+
+% --- CONFIGURAZIONE PER SQL CODE ---
+\definecolor{sqlKeyword}{RGB}{0, 51, 153}
+\definecolor{sqlFunction}{RGB}{227, 98, 9}
+\definecolor{sqlString}{RGB}{3, 110, 10}
+\definecolor{sqlComment}{RGB}{106, 115, 125}
+
+% --- MACRO PER OBIETTIVI DELLE QUERY ---
+\newcommand{\queryobjective}[1]{
+    \vspace{-0.5cm}
+    \begin{exampleblock}{\footnotesize Obiettivo}
+    \scriptsize #1
+    \end{exampleblock}
+    % \vspace{-0.1cm}
+    \vfill
+}
+
+% --- IMPOSTAZIONI GLOBALI LISTINGS ---
+\lstset{
+    basicstyle=\ttfamily\fontsize{5pt}{6.5pt}\selectfont,
+    backgroundcolor=,
+    frame=none,
+    breaklines=true,
+    breakatwhitespace=true,
+    showstringspaces=false,
+    xleftmargin=2pt,
+    xrightmargin=2pt
+}
+
+% --- STILE PYTHON CODE ---
+\lstdefinestyle{Python}{
+    language=Python,
+    keywordstyle=\color{pyKeyword}\bfseries,
+    stringstyle=\color{pyString},
+    commentstyle=\color{pyComment}\itshape,
+    morekeywords=[2]{EmrAddStepsOperator, EmrStepSensor, LivyOperator},
+    keywordstyle=[2]\color{pyOperator}\bfseries
+}
+
+% --- STILI JAVA SPARK ---
+\lstdefinestyle{JavaBase}{
+    language=Java,
+    keywordstyle=\color{jvKeyword}\bfseries,
+    stringstyle=\color{jvString},
+    commentstyle=\color{jvComment}\itshape,
+    morekeywords=[4]{JavaRDD, JavaPairRDD, Dataset, Row, SparkSession, SparkConf, JavaSparkContext, PCAModel, PCA, KMeans, KMeansModel, ClusteringEvaluator, TaskMetrics, SparkListener, SparkListenerStageCompleted, SparkListenerTaskEnd},
+    keywordstyle=[4]\color{sparkGenericColor}\bfseries
+}
+
+\lstdefinestyle{JavaRDD}{
+    style=JavaBase,
+    morekeywords=[2]{mapToPair, aggregateByKey, map, filter, flatMap, reduceByKey, groupByKey, combineByKey, collect, count, first, take, zipWithIndex, coalesce, repartition, cache},
+    keywordstyle=[2]\color{sparkRddColor}\bfseries
+}
+
+\lstdefinestyle{JavaDF}{
+    style=JavaBase,
+    morekeywords=[3]{groupBy, agg, when, col, withColumnRenamed, as, filter, equalTo, orderBy, limit, avg, min, max, sum, count, select, where, withColumn, drop, join, show, describe, alias, lit, otherwise, coalesce, expr, cache},
+    keywordstyle=[3]\color{sparkDfColor}\bfseries
+}
+
+\lstdefinestyle{JavaApp}{
+    style=JavaBase,
+    morekeywords=[2]{mapToPair, aggregateByKey, map, filter, flatMap, reduceByKey, groupByKey, combineByKey, collect, count, first, take, zipWithIndex, coalesce, repartition, cache},
+    keywordstyle=[2]\color{sparkRddColor}\bfseries,
+    morekeywords=[3]{groupBy, agg, when, col, withColumnRenamed, as, filter, orderBy, limit, avg, min, max, sum, count, select, where, withColumn, drop, join, show, describe, alias, lit, otherwise, coalesce, expr},
+    keywordstyle=[3]\color{sparkDfColor}\bfseries
+}
+
+% --- STILE SQL CODE ---
+\lstdefinestyle{Sql}{
+    language=SQL,
+    keywordstyle=\color{sqlKeyword}\bfseries,
+    stringstyle=\color{sqlString},
+    commentstyle=\color{sqlComment}\itshape,
+    morekeywords=[2]{ROUND, AVG, MIN, MAX, SUM, COUNT, CASE, WHEN, THEN, END, COALESCE, CAST, AS},
+    keywordstyle=[2]\color{sqlFunction}\bfseries
+}
+
+% --- STILE PER TERMINALE ---
+\lstdefinestyle{Terminal}{
+    language=bash,
+    basicstyle=\ttfamily\scriptsize\color{white}, 
+    keywordstyle=\color{white},                   
+    stringstyle=\color{white},
+    commentstyle=\color{gray},
+    breaklines=true,
+    extendedchars=true,
+    literate={textdollar}{{\$}}1               
+}
+
+% --- CONFIGURAZIONE BASE BOX ---
+\tcbset{
+    codeboxbase/.style={
+        listing only,
+        arc=5pt,
+        boxrule=0.8pt,
+        fonttitle=\scriptsize\bfseries\sffamily,
+        top=8pt, bottom=1pt, left=1pt, right=1pt,
+        toptitle=3pt, bottomtitle=3pt, lefttitle=6pt, righttitle=6pt,
+        enhanced,
+        attach boxed title to top left={yshift=-2mm, xshift=2mm},
+        boxed title style={sharp corners, boxrule=0.5pt}
+    }
+}
+
+% --- BOX PERSONALIZZATI PER CODICE ---
+
+% Box per codice Python
+\newtcblisting{pythoncodebox}[1]{
+    codeboxbase,
+    listing options={style=Python, aboveskip=0pt, belowskip=0pt, extendedchars=true},
+    colframe=black!25,
+    colback=black!2,
+    title={#1},
+    coltitle=black!85,
+    colbacktitle=black!8,
+    boxed title style={sharp corners, boxrule=0.5pt, colframe=black!25}
+}
+
+% Box per SPARK SQL - Tema Azzurro
+\newtcblisting{sqlcodebox}{
+    codeboxbase,
+    listing options={style=Sql, aboveskip=0pt, belowskip=0pt},
+    colframe=cyan!30!black!30,
+    colback=cyan!2,
+    title=Spark SQL API,
+    coltitle=cyan!60!black,
+    colbacktitle=cyan!10,
+    boxed title style={sharp corners, boxrule=0.5pt, colframe=cyan!30!black!30}
+}
+
+% Box per DATAFRAME API - Tema Rosa/Viola
+\newtcblisting{dataframecodebox}{
+    codeboxbase,
+    listing options={style=JavaDF, aboveskip=0pt, belowskip=0pt},
+    colframe=purple!30!black!30,
+    colback=purple!2,
+    title=DataFrame API,
+    coltitle=purple!70!black,
+    colbacktitle=purple!10,
+    boxed title style={sharp corners, boxrule=0.5pt, colframe=purple!30!black!30}
+}
+
+% Box per RDD API - Tema Arancione/Terra
+\newtcblisting{rddcodebox}{
+    codeboxbase,
+    listing options={style=JavaRDD, aboveskip=0pt, belowskip=0pt},
+    colframe=orange!30!black!30,
+    colback=orange!2,
+    title=RDD API,
+    coltitle=orange!80!black,
+    colbacktitle=orange!12,
+    boxed title style={sharp corners, boxrule=0.5pt, colframe=orange!30!black!30}
+}
+
+% Box per codice Java generico - Tema Grigio/Neutro
+\newtcblisting{appcodebox}[1]{
+    codeboxbase,
+    listing options={style=JavaApp, aboveskip=0pt, belowskip=0pt},
+    colframe=blue!20!gray!60,
+    colback=blue!2!white,
+    title={#1},
+    coltitle=blue!40!black,
+    colbacktitle=blue!10!gray!10,
+    boxed title style={sharp corners, boxrule=0.5pt, colframe=blue!20!gray!60}
+}
+
+% Box per terminale - Tema Scuro con testo bianco
+\newtcblisting{terminalbox}[1]{
+    listing only,
+    listing options={style=Terminal, aboveskip=0pt, belowskip=0pt},
+    arc=5pt,
+    boxrule=0.5pt,
+    colframe=black!80,
+    colback=black!85,           
+    title={#1},
+    coltitle=white,        
+    colbacktitle=black!70,                   
+    fonttitle=\scriptsize\bfseries\sffamily,
+    top=2pt, bottom=2pt, left=2pt, right=2pt, 
+    toptitle=4pt, bottomtitle=4pt
+}
+
+% ------
+
+% Informazioni sul Titolo
+\title[Sky Analytics Engine]{Sky Analytics Engine}
+\subtitle{Architettura Distribuita per l'Analisi batch del Traffico Aereo}
+\author[Simonelli, Masci]{Flavio Simonelli \and Francesco Masci}
+\institute[SABD]{
+    Corso Architettura e Sistemi per Big Data\\
+    Corso di Laurea Magistrale in Ingegneria Informatica\\
+    Università di Roma "Tor Vergata"
+}
+\date[12 Giugno 2026]{12 Giugno 2026}
+
+\titlegraphic{\includegraphics[width=2cm]{logos/logo_tor_vergata}}
+
+\begin{document}
+
+% Macro per slide di transizione di sezione (stile sobrio e professionale)
+\newcommand{\SectionFrame}[2][]{%
+    \begin{frame}[plain]
+        \vfill
+        \begin{center}
+            {\Huge\bfseries #2\par}
+            \vspace{0.45cm}
+            {\small\color{black!60}\begin{minipage}{0.78\textwidth}\centering #1\end{minipage}\par}
+        \end{center}
+        \vfill
+    \end{frame}
+}
+
+% Slide del Titolo
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Slide dell'Indice
+\begin{frame}{Indice}
+    \vspace{-0.3cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{enumerate}
+                \item \textbf{Architettura e Flusso}
+                \\{\scriptsize Panoramica del sistema e diagrammi}
+                \vspace{0.35cm}
+
+                \item \textbf{Extraction e Ingestion Layer}
+                \\{\scriptsize NiFi: ingest, validazione e routing}
+                \vspace{0.35cm}
+
+                \item \textbf{Computation Layer}
+                \\{\scriptsize Spark: RDD / DataFrame / SQL e pattern}
+            \end{enumerate}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{enumerate}\setcounter{enumi}{3}
+                \item \textbf{Orchestration Layer}
+                \\{\scriptsize Airflow: DAG, trigger e callback}
+                \vspace{0.35cm}
+
+                \item \textbf{Valutazione Sperimentale}
+                \\{\scriptsize Setup sperimentale, benchmark e metriche}
+                \vspace{0.35cm}
+
+                \item \textbf{Risultati Analitici}
+                \\{\scriptsize Grafici, tabelle e conclusioni}
+            \end{enumerate}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\section{Architettura e Flusso}\label{sec:architecture_and_flow}
+\SectionFrame[Panoramica dei componenti del sistema e dei flussi di dati: diagrammi ad alto livello e responsabilit\`a dei moduli.]{Architettura e Flusso}
+
+% Big Data Stack e Diagramma di Flusso
+\begin{frame}{Big Data Stack e Flow Diagram}
+    \begin{columns}[c]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=0.65\textheight,keepaspectratio]{../Report/graphs/BigDataStack}
+            \vskip 0.2cm
+            \small Componenti del Big Data Stack
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[width=\linewidth,height=\textheight,keepaspectratio]{../Report/graphs/InteractionDiagram}
+            \vskip 0.2cm
+            \small Flusso di interazione dei componenti
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% Deployment
+%\begin{frame}{Deployment}
+%    \begin{columns}[c, onlytextwidth]
+%
+%        \begin{column}{0.42\textwidth}
+%            \centering
+%            \textbf{EC2 Deployment}
+%
+%            \vspace{0.2cm}
+%
+%            \includegraphics[height=0.65\textheight, keepaspectratio]{../Report/graphs/DeploymentView-EC2}
+%        \end{column}
+%
+%        \hfill
+%
+%        \begin{column}{0.54\textwidth}
+%            \centering
+%            \textbf{EMR Deployment}
+%
+%            \vspace{0.2cm}
+%
+%            \includegraphics[height=0.65\textheight, keepaspectratio]{../Report/graphs/DeploymentView-EMR}
+%        \end{column}
+%
+%    \end{columns}
+%\end{frame}
+
+% Sequence diagram
+% \begin{frame}{Sequence Diagram}
+%     \centering
+%     \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{../Report/graphs/sequence_diagram}
+% \end{frame}
+
+% Extraction e Ingestion Layer
+\section{Extraction e Ingestion Layer}\label{sec:extraction_and_ingestion_layer}
+\SectionFrame[NiFi pipeline: ingest, validazione JSON, decompressione, sanitizzazione e routing verso raw/preprocessed.]{Extraction e Ingestion Layer}
+
+\begin{frame}[fragile]{NiFi Ingestion Pipeline: REST Trigger}
+    \begin{columns}[c]
+        \begin{column}{0.52\textwidth}
+            \begin{itemize}
+                \item \textbf{Design Data-Driven}: Pipeline stateless configurata dinamicamente in base al payload JSON iniettato all'avvio da Airflow.
+
+                \item \textbf{Avvio della Pipeline}:
+                \begin{itemize}
+                    \item \texttt{HandleHttpRequest}: espone l'endpoint REST per intercettare l'avvio.
+                    \item \texttt{ValidateJson}: esegue il controllo strutturale rigoroso tramite JSON Schema.
+                \end{itemize}
+
+                \item \textbf{Propagazione della Configurazione}:
+                \begin{itemize}
+                    \item \texttt{EvaluateJsonPath}: estrae e mappa le chiavi JSON in Attributi del FlowFile.
+                    \item I metadati guidano le decisioni successive del processamento.
+                \end{itemize}
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Payload JSON}
+                \begin{alltt}\fontsize{4.5pt}{5.5pt}\selectfont
+\{
+    "job_id": "FLIGHT_INGEST_run_123",
+    "ingestion": \{
+        "source_type": "HTTP",
+        "http_url": "http://www.ce.uniroma2.it/courses/sabd2526/...",
+        "expected_sha1": "17be276b72bd987e72598b0ea4907c3b19350606"
+    \},
+    "storage_raw": \{ "type": "HDFS", "path": "/data/raw" \},
+    "storage_preprocessed": \{
+        "type": "S3",
+        "bucket": "spark-flight-analysis",
+        "path": "data/conv"
+    \},
+    "processing": \{ "optimization_strategy": "PARTITION_PRUNING" \},
+    "callback": \{
+        "run_id": "run_123",
+        "variable_key": "nifi_done_run_123",
+        "url": "http://.../variables/nifi_done_run_123",
+        "method": "PATCH",
+        "headers": \{
+            "Authorization": "Bearer eyJhbG...",
+            "Content-Type": "application/json"
+        \}
+    \}
+\}
+                \end{alltt}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    % \vspace{0.15cm}
+
+    \begin{center}
+        \includegraphics[width=0.85\textwidth,height=0.22\textheight,keepaspectratio]{../Presentation/graphs/nifi-airflow-trigger}
+    \end{center}
+\end{frame}
+
+\begin{frame}{NiFi Ingestion Pipeline: Download, Decompressione e Routing}
+    \begin{columns}[T]
+        \begin{column}{0.78\textwidth}
+            \begin{itemize}
+                \item \textbf{Estrazione e Validazione}:
+                \begin{itemize}
+                    \item Download automatico del dataset compresso dall'origine.
+                    \item Controllo di integrità tramite \texttt{CryptographicHashContent}.
+                \end{itemize}
+
+                \item \textbf{Decompressione e Filtraggio}:
+                \begin{itemize}
+                    \item Spacchettamento via \texttt{CompressContent} e \texttt{UnpackContent}.
+                    \item Ispezione e routing selettivo dei soli CSV d'interesse.
+                \end{itemize}
+
+                \item \textbf{Routing dei File}:
+                \begin{itemize}
+                    \item \textbf{Ramo Raw}: Salvataggio as-is per garanzia del dato originale.
+                    \item \textbf{Ramo Preprocessing}: Inoltro dei file d'interesse alla trasformazione.
+                \end{itemize}
+
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.25\textwidth}
+            \vspace{0.4cm}
+            \centering
+            \includegraphics[width=1\linewidth]{../Presentation/graphs/nifi-decompress}
+        \end{column}
+    \end{columns}
+
+    \vfill
+
+    \begin{center}
+        \includegraphics[width=0.85\textwidth,height=0.38\textheight,keepaspectratio]{../Report/graphs/Nifi-Extract}
+    \end{center}
+\end{frame}
+
+% Slide senza diagramma logico
+\begin{frame}{NiFi Ingestion Pipeline: Preprocessing}
+
+    % Primo blocco: Allineato in alto [T] per mantenere il testo ordinato
+    \begin{columns}[T]
+        \begin{column}{0.79\textwidth}
+            \begin{itemize}
+                \item \textbf{Sanitizzazione} - \texttt{ScriptedTransformRecord}:
+                \begin{itemize}
+                    \item Se esiste una causa di ritardo positiva, imposta le altre nulle a 0.
+                    \item Normalizzazione a 0 delle componenti di ritardo negative.
+                \end{itemize}
+
+                \item \textbf{Data Cleaning} - \texttt{QueryRecord}:
+                \begin{itemize}
+                    \item Taglio dei record con chiavi primarie nulle o dati temporali mancanti.
+                    \item Eliminazione dei voli cancellati con orario di partenza presente.
+                    \item Scarto dei record con delay negativo e componenti di ritardo positive.
+                \end{itemize}
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.20\textwidth}
+            \vspace{0.1cm}
+            \centering
+            \includegraphics[width=\linewidth]{../Presentation/graphs/nifi-transformation}
+        \end{column}
+    \end{columns}
+
+
+    % Secondo blocco: Allineato al centro [c] per centrare l'immagine rispetto al testo
+    \begin{columns}[c]
+        \begin{column}{0.60\textwidth}
+            \begin{itemize}
+                \item \textbf{Strategie di Conversione}:
+                \begin{itemize}
+                    \item \textbf{Partition Pruning}: \texttt{PartitionRecord} converte in Parquet partizionando per chiavi temporali e carrier.
+                    \item \textbf{Predicate Pushdown}: \texttt{MergeRecord} compatta e converte in un singolo file Parquet.
+                \end{itemize}
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth, keepaspectratio]{../Report/graphs/Nifi-Convert}
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}[fragile]{NiFi Ingestion Pipeline: Storage Finale e Callback ad Airflow}
+    \begin{columns}[T]
+        \begin{column}{0.71\textwidth}
+            \begin{itemize}
+                \item \textbf{Storage Distribuito}: Scrittura dei file Parquet ottimizzati in HDFS o S3.
+                \item \textbf{Notifica di Completamento}:
+                \begin{itemize}
+                    \item Chiamata HTTP PATCH via \texttt{InvokeHTTP} alle API di Airflow.
+                    \item L'url di callback viene fornito nel payload di attivazione.
+                \end{itemize}
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.27\textwidth}
+            \begin{block}{Payload JSON}
+                \begin{alltt}\fontsize{4.5pt}{5.5pt}\selectfont
+\{
+    "key": "\$\{airflow.callback.variable_key\}",
+    "value": "true"
+\}
+                \end{alltt}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    % \vspace{0.15cm}
+
+    \begin{center}
+        \includegraphics[width=0.85\textwidth,height=0.50\textheight,keepaspectratio]{../Report/graphs/Nifi-Finalize}
+    \end{center}
+\end{frame}
+
+%Computation Layer
+\section{Computation Layer}\label{sec:computation_layer}
+\SectionFrame[Motori di calcolo: RDD, DataFrame e SQL; strategie di ottimizzazione e pattern Java usati nei job Spark.]{Computation Layer}
+
+\begin{frame}[fragile]{Configurazione a Start-Time e Design Pattern Java}
+
+    \begin{columns}[c]
+
+        \begin{column}{0.60\textwidth}
+            \textbf{Parametrizzazione a Start-Time}:
+                \begin{itemize}
+                    \item \textbf{Configurazione senza ricompilazione}: Gestione via YAML tramite \texttt{ApplicationConfig} con override da CLI.
+                    \item \textbf{Selezione del Backend}: Scelta a runtime dell'astrazione (\textit{RDD, DataFrame, SQL}) e delle strategie di calcolo (KLL o T-Digest).
+                \end{itemize}
+            \textbf{Design Pattern Java}:
+                \begin{itemize}
+                    \item \textbf{Template Method}: \texttt{BaseQuery} standardizza e unifica l'intero ciclo di vita del job Spark.
+                    \item \textbf{Factory e Repository}: \texttt{FlightRepositoryFactory} gestisce il polimorfismo, astraendo le connessioni ai database.
+                    \item \textbf{Singleton}: \texttt{PerformanceMetrics} come punto unico e centralizzato di raccolta delle metriche di esecuzione.
+                \end{itemize}
+        \end{column}
+
+        \begin{column}{0.4\textwidth}
+            \begin{terminalbox}{Terminale - Spark Submit}
+spark-submit
+    --master <SPARK_URI>
+    --class FlightAnalysisApp
+    <HDFS_URI>/<HDFS_JAR_PATH>
+    --query "<SELECTED_QUERY>"
+    --backend "<SPARK_BACKEND>"
+    --config "<CONFIG_FILE>"
+    --input-type "<IN_TYPE>"
+    --output-type "<OUT_TYPE>"
+    --metrics-type "<M_TYPE>"
+            \end{terminalbox}
+        \end{column}
+
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}[fragile, t]{Query 1 - Analisi Mensile Performance: RDD API}
+
+    \queryobjective{Aggregare i voli 2025 di AA e DL su base mensile. Calcolare min, max, media di departure delay solo sui voli non cancellati e il tasso di cancellazione dei voli}
+
+    \begin{rddcodebox}
+ flights.mapToPair(v -> ([v.airline, v.month], v))
+    .aggregateByKey(
+        zeroValue: [sumDelay: 0, maxDelay: -inf, minDelay: +inf, notCancelled: 0, total: 0],
+        combiner: (acc, v) -> {
+            acc.total += 1
+            if !v.cancelled then
+                acc.sumDelay     += v.dep_delay
+                acc.maxDelay     = MAX(acc.maxDelay, v.dep_delay)
+                acc.minDelay     = MIN(acc.minDelay, v.dep_delay)
+                acc.notCancelled += 1
+            return acc
+        },
+        reducer: (a1, a2) -> {
+            a1.sumDelay     += a2.sumDelay
+            a1.maxDelay     = MAX(a1.maxDelay, a2.maxDelay)
+            a1.minDelay     = MIN(a1.minDelay, a2.minDelay)
+            a1.notCancelled += a2.notCancelled
+            a1.total        += a2.total
+            return a1
+        })
+    .map(tuple -> {
+        mean = tuple.sumDelay / tuple.notCancelled
+        cancRate = (tuple.total - tuple.notCancelled) / tuple.total * 100
+        return Row(tuple.month, tuple.airline, media, tuple.minDelay, tuple.maxDelay, cancRate)
+    })
+    \end{rddcodebox}
+
+\end{frame}
+
+\begin{frame}[fragile, t]{Query 1 - Analisi Mensile Performance: High-Level API}
+
+    \queryobjective{Aggregare i voli 2025 di AA e DL su base mensile. Calcolare min, max, media di departure delay solo sui voli non cancellati e il tasso di cancellazione dei voli}
+
+    \begin{columns}[c]
+
+        \begin{column}{0.53\textwidth}
+            \begin{dataframecodebox}
+flights
+  .groupBy("MONTH", "OP_UNIQUE_CARRIER")
+  .agg(
+    avg(when(col("CANCELLED") == 0, col("DEP_DELAY"))).as("mean"),
+    min(when(col("CANCELLED") == 0, col("DEP_DELAY"))).as("min"),
+    max(when(col("CANCELLED") == 0, col("DEP_DELAY"))).as("max"),
+    (sum(col("CANCELLED")) / count("*") * 100).as("cancel_rate")
+  )
+  .withColumnRenamed("MONTH", "month")
+  .withColumnRenamed("OP_UNIQUE_CARRIER", "airline")
+            \end{dataframecodebox}
+        \end{column}
+
+        \begin{column}{0.53\textwidth}
+            \begin{sqlcodebox}
+SELECT
+  MONTH             AS month,
+  OP_UNIQUE_CARRIER AS airline,
+
+  AVG(CASE WHEN CANCELLED == 0 THEN DEP_DELAY END) AS 'mean',
+  MIN(CASE WHEN CANCELLED == 0 THEN DEP_DELAY END) AS 'min',
+  MAX(CASE WHEN CANCELLED == 0 THEN DEP_DELAY END) AS 'max',
+
+  (SUM(CANCELLED) / COUNT(*)) * 100 AS 'cancel_rate'
+
+FROM flights
+GROUP BY MONTH, OP_UNIQUE_CARRIER
+            \end{sqlcodebox}
+        \end{column}
+
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}[fragile, t]{Query 2 - Top 10 Ritardi e Scomposizione Cause: RDD API}
+
+    \queryobjective{Classifica delle prime 10 compagnie per ritardo medio all'arrivo decrescente, considerando solo i voli non cancellati/deviati e con conteggio maggiore o uguale a 500, mostrando anche l'incidenza media di ciascuna causa di ritardo.}
+
+    \begin{rddcodebox}
+validFlights = flights.filter(f -> getSafe(f, CANCELLED) == 0 && getSafe(f, DIVERTED) == 0)
+reducedRDD = validFlights.mapToPair(f -> (f.getString(OP_UNIQUE_CARRIER), f))
+    .aggregateByKey(
+        zeroValue: new double[7],  // [0: Count, 1: Arr, 2: Carrier, 3: Weather, 4: NAS, 5: Security, 6: Late]
+        combiner: (acc, f) -> {
+            acc.count   += 1.0                             acc.arr         += getSafe(f, ARR_DELAY)
+            acc.carrier += getSafe(f, CARRIER_DELAY)       acc.weather     += getSafe(f, WEATHER_DELAY)
+            acc.nas     += getSafe(f, NAS_DELAY)           acc.security    += getSafe(f, SECURITY_DELAY)
+            acc.late    += getSafe(f, LATE_AIRCRAFT_DELAY)
+            return acc
+        },
+        reducer: (acc1, acc2) -> {
+            for (int i=0; i<7; i++) acc1[i] += acc2[i]
+            return acc1
+        })
+processedRDD = reducedRDD.filter(t -> t.del.count >= 500.0)
+    .map(t -> {
+        double c = t.del.count
+        return Row(t.carrier, c, t.del.arr/c, t.del.carrier/c, t.del.weather/c, t.del.nas/c, t.del.security/c, t.del.late/c)
+    })
+sortedRDD = processedRDD.sortBy(r -> r.arrDelay, false, partitions)
+top10RDD  = sortedRDD.zipWithIndex().filter(t -> t.position < 10).map(t -> t.row).coalesce(1)
+    \end{rddcodebox}
+
+\end{frame}
+
+\begin{frame}[fragile, t]{Query 2 - Top 10 Ritardi e Scomposizione Cause: High-Level APIs}
+
+    \queryobjective{Classifica delle prime 10 compagnie per ritardo medio all'arrivo decrescente, considerando solo i voli non cancellati/deviati e con conteggio maggiore o uguale a 500, mostrando anche l'incidenza media di ciascuna causa di ritardo.}
+
+    \begin{columns}[c]
+
+        \begin{column}{0.53\textwidth}
+            \begin{dataframecodebox}
+flights
+  .filter(col("CANCELLED").equalTo(0)
+            .and(col("DIVERTED").equalTo(0)))
+  .groupBy("OP_UNIQUE_CARRIER")
+  .agg(
+    count("*").as("num_flights"),
+    avg(coalesce(col("ARR_DELAY"), lit(0))).as("arrdelay_mean"),
+    avg(coalesce(col("CARRIER_DELAY"), lit(0))).as("carrier_mean"),
+    avg(coalesce(col("WEATHER_DELAY"), lit(0))).as("weather_mean"),
+    avg(coalesce(col("NAS_DELAY"), lit(0))).as("nas_mean"),
+    avg(coalesce(col("SECURITY_DELAY"), lit(0))).as("security_mean"),
+    avg(coalesce(col("LATE_AIRCRAFT_DELAY"), lit(0))).as("late_aircraft_mean")
+  )
+  .withColumnRenamed("OP_UNIQUE_CARRIER", "carrier")
+  .filter(col("num_flights").geq(500))
+  .orderBy(col("arrdelay_mean").desc())
+  .limit(10)
+            \end{dataframecodebox}
+        \end{column}
+
+        \begin{column}{0.53\textwidth}
+            \begin{sqlcodebox}
+SELECT
+  OP_UNIQUE_CARRIER AS carrier,
+  COUNT(*)          AS num_flights,
+
+  AVG(COALESCE(ARR_DELAY, 0))           AS arrdelay_mean,
+  AVG(COALESCE(CARRIER_DELAY, 0))       AS carrier_delay_mean,
+  AVG(COALESCE(WEATHER_DELAY, 0))       AS weather_delay_mean,
+  AVG(COALESCE(NAS_DELAY, 0))           AS nas_delay_mean,
+  AVG(COALESCE(SECURITY_DELAY, 0))      AS security_delay_mean,
+  AVG(COALESCE(LATE_AIRCRAFT_DELAY, 0)) AS late_aircraft_delay_mean
+
+FROM flights
+WHERE CANCELLED = 0 AND DIVERTED = 0
+
+GROUP BY OP_UNIQUE_CARRIER
+HAVING num_flights >= 500
+
+ORDER BY arrdelay_mean DESC
+LIMIT 10
+            \end{sqlcodebox}
+        \end{column}
+
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}[fragile, t]{Query 3 - Percentili Orari e Min/Max Globali: RDD API}
+
+    \queryobjective{Calcolo dei percentili 25, 50, 75 e 90 del departure delay per fascia oraria tramite algoritmi di sketch e calcolo di min/max globali.}
+
+    \begin{rddcodebox}
+validFlights = flights.filter(f -> getSafe(f, CANCELLED) == 0 && !f.isNullAt(DEP_DELAY)).cache()
+// Pipeline 1: Calcolo Percentili Orari tramite Sketch distribuiti
+PercentileSketch sketch = PercentileSketch.from(config.getPercentileAlgorithm())
+hourlyRows = validFlights.filter(f -> !f.isNullAt(CRS_DEP_TIME))
+    .mapToPair(f -> ( (f.getString(CARRIER), (f.getInt(CRS_DEP_TIME) / 100) % 24), getSafe(f, DEP_DELAY) ))
+    .combineByKey(sketch::init, sketch::update, sketch::merge)
+    .map(t -> {
+        double[] q = sketch.getQuantiles(t.percentile, 0.25, 0.50, 0.75, 0.90)
+        return Row(t.key.carrier, t.key.hour, q.p25, q.p50, q.p75, q.p90)
+    })
+// Pipeline 2: Aggregazione Globale Min/Max per Compagnia
+globalRows = validFlights.mapToPair(f -> (f.getString(CARRIER), f))
+    .aggregateByKey(
+        zeroValue: new double[]{+inf, -inf},  // [0: minDelay, 1: maxDelay]
+        combiner: (acc, f) -> {
+            double d = getSafe(f, DEP_DELAY)
+            acc.min = MIN(acc.min, d)                   acc.max = MAX(acc.max, d)
+            return acc
+        },
+        reducer: (a1, a2) -> {
+            a1.min = MIN(a1.min, a2.min)                a1.max = MAX(a1.max, a2.max)
+            return a1
+        })
+    .map(t -> Row(t.carrier, t.res.min, t.res.max))
+    \end{rddcodebox}
+
+\end{frame}
+
+\begin{frame}[fragile, t]{Query 3 - Percentili Orari e Min/Max Globali: T-Digest vs KLL Sketch}
+
+    \queryobjective{Calcolo dei percentili 25, 50, 75 e 90 del departure delay per fascia oraria tramite algoritmi di sketch e calcolo di min/max globali.}
+
+    \begin{columns}[c]
+
+        \begin{column}{0.49\textwidth}
+            \begin{appcodebox}{T-Digest}
+final int COMPRESSION = 100;
+
+// Inizializzazione buffer
+MergingDigest digest = new MergingDigest(100.0);
+
+// Update / Merge via ByteBuffer
+MergingDigest.fromBytes(ByteBuffer.wrap(state));
+
+// Compattazione in byte array
+ByteBuffer buf = ByteBuffer.allocate(
+digest.smallByteSize()
+);
+
+digest.asSmallBytes(buf);
+return buf.array();
+            \end{appcodebox}
+
+            % Formule T-Digest: Caso Medio e Caso Peggiore
+            {\footnotesize
+                \[
+                    \begin{aligned}
+                        \epsilon_{avg} &\approx \frac{\pi}{2\delta} \xRightarrow{\delta=100} \frac{\pi}{200} \approx 1.57\% \\[1ex]
+                        \epsilon_{worst} &\approx \frac{3}{\delta} \xRightarrow{\delta=100} \frac{3}{100} = 3.0\%
+                    \end{aligned}
+                \]
+            }
+
+        \end{column}
+
+        \begin{column}{0.49\textwidth}
+            \begin{appcodebox}{KLL Sketch}
+// Allocazione nativa in Heap
+KllDoublesSketch.newHeapInstance();
+
+// Ricostruzione stato tramite Memory
+KllDoublesSketch.heapify(Memory.wrap(state));
+
+// Export diretto nativo ultra-veloce
+return sketch.toByteArray();
+
+// Estrazione quantili con criterio inclusivo
+sketch.getQuantile(q,
+QuantileSearchCriteria.INCLUSIVE);
+            \end{appcodebox}
+
+            % Formule KLL: Caso Medio e Caso Peggiore
+            {\footnotesize
+                \[
+                    \begin{aligned}
+                        \epsilon_{avg} &\approx \frac{1.4}{k} \xRightarrow{k=200} \frac{1.4}{200} = 0.7\% \\[1ex]
+                        \epsilon_{worst} &\approx \frac{3.3}{k} \xRightarrow{k=200} \frac{3.3}{200} = 1.65\%
+                    \end{aligned}
+                \]
+            }
+
+        \end{column}
+
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}[fragile, t]{Query 3 - Percentili Orari e Min/Max Globali: High-Level APIs}
+
+    \queryobjective{Calcolo dei percentili 25, 50, 75 e 90 del departure delay per fascia oraria tramite algoritmi di sketch e calcolo di min/max globali.}
+
+    \begin{columns}[c]
+
+        \begin{column}{0.53\textwidth}
+            \begin{dataframecodebox}
+validFlights = flights.filter(col("CANCELLED").equalTo(0))
+                        .cache()
+
+// Pipeline 1: Percentili orari approssimati
+hourlyStats = validFlights
+  .withColumn("hour",
+    col("CRS_DEP_TIME").divide(100).cast("int"))
+  .groupBy("OP_UNIQUE_CARRIER", "hour")
+  .agg(
+    expr("percentile_approx(DEP_DELAY, 0.25)").as("p25"),
+    expr("percentile_approx(DEP_DELAY, 0.50)").as("p50"),
+    expr("percentile_approx(DEP_DELAY, 0.75)").as("p75"),
+    expr("percentile_approx(DEP_DELAY, 0.90)").as("p90"))
+  .withColumnRenamed("OP_UNIQUE_CARRIER", "airline")
+
+// Pipeline 2: Min/Max assoluti
+globalMinMax = validFlights
+  .groupBy("OP_UNIQUE_CARRIER")
+  .agg(
+    min("DEP_DELAY").as("min_delay"),
+    max("DEP_DELAY").as("max_delay"))
+  .withColumnRenamed("OP_UNIQUE_CARRIER", "airline")
+            \end{dataframecodebox}
+        \end{column}
+
+        \hfill
+
+        \begin{column}{0.53\textwidth}
+            \begin{sqlcodebox}
+flights.filter("CANCELLED = 0")
+        .createOrReplaceTempView("validFlights");
+
+// Pipeline 1: Percentili orari approssimati
+SELECT
+  OP_UNIQUE_CARRIER AS airline,
+  CAST(CRS_DEP_TIME / 100 AS INT) AS hour,
+  percentile_approx(DEP_DELAY, 0.25) AS p25,
+  percentile_approx(DEP_DELAY, 0.50) AS p50,
+  percentile_approx(DEP_DELAY, 0.75) AS p75,
+  percentile_approx(DEP_DELAY, 0.90) AS p90
+FROM validFlights
+WHERE CANCELLED = 0
+GROUP BY OP_UNIQUE_CARRIER, hour;
+
+// Pipeline 2: Min/Max assoluti
+SELECT
+  OP_UNIQUE_CARRIER AS airline,
+  MIN(DEP_DELAY) AS min_delay,
+  MAX(DEP_DELAY) AS max_delay
+FROM validFlights
+GROUP BY OP_UNIQUE_CARRIER;
+            \end{sqlcodebox}
+        \end{column}
+
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}[fragile, t]{Query 4 - Airline Clustering: ML Pipeline}
+
+    \queryobjective{Individuare gruppi di compagnie con comportamenti simili su metriche aggregate, standardizzando lo spazio multivariato ed applicando l'algoritmo K-Means.}
+
+    \begin{columns}[c]
+
+        \begin{column}{0.51\textwidth}
+            \begin{appcodebox}{Silhouette Analysis e K-Means}
+ClusteringEvaluator evaluator = new ClusteringEvaluator()
+    .setFeaturesCol("features")
+    .setPredictionCol("prediction")
+    .setMetricName("silhouette");
+int bestK = 2; double bestScore = -1.0;
+for (int k = 2; k <= 5; k++) {
+    KMeans km = new KMeans().setK(k)
+        .setSeed(42L).setInitMode("k-means||");
+    KMeansModel m = km.fit(scaledData);
+    double score = evaluator.evaluate(m.transform(scaledData));
+    if (score > bestScore) {
+        bestScore = score; bestK = k; }
+}
+KMeansModel modelFinal = new KMeans()
+    .setK(bestK).setSeed(42L).fit(scaledData);
+            \end{appcodebox}
+        \end{column}
+
+        \begin{column}{0.51\textwidth}
+            \begin{appcodebox}{Proiezione PCA per Visualizzazione}
+PCA pca = new PCA()
+    .setInputCol("features")
+    .setOutputCol("pca_features")
+    .setK(2);
+
+PCAModel pcaModel = pca.fit(finalPredictions);
+
+// Espansione del vettore nei componenti x e y
+Dataset<Row> finalOutput = appendPcaColumns(
+    pcaModel.transform(finalPredictions), ...
+);
+            \end{appcodebox}
+        \end{column}
+
+    \end{columns}
+
+\end{frame}
+
+
+\begin{frame}[fragile]{Spark: Misurazione delle Metriche}
+    \begin{columns}[c]
+
+        \begin{column}{0.50\textwidth}
+
+            \textbf{Event-Driven Listening}
+            \begin{itemize}
+                \item \texttt{JobTimerListener} estende \texttt{SparkListener}.
+                \item Intercettazione asincrona degli eventi del ciclo di esecuzione di Spark.
+            \end{itemize}
+
+            \textbf{Tracciamento Granulare}
+            \begin{itemize}
+                \item \textbf{Job e Stage Level}: Isolamento delle durate pure dei singoli stage e job.
+                \item \textbf{I/O e Network Balance}: Misurazione sia dei dati di I/O che dei dati scambiati durante le fasi di Shuffle.
+                \item \textbf{Worker Profiling}: Misurazione per singolo Executor per individuare fenomeni di Data Skew.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.50\textwidth}
+            \begin{appcodebox}{JobTimerListener}
+@Override
+public void onStageCompleted(SparkListenerStageCompleted sc) {
+    TaskMetrics tm = sc.stageInfo().taskMetrics();
+    long duration = System.currentTimeMillis() - start;
+    long gcTime = tm.jvmGCTime();
+    long bytesRead = tm.inputMetrics().bytesRead();
+    long shuffleRead = tm.shuffleReadMetrics().totalBytesRead();
+    ...
+
+    PerformanceMetrics.getInstance()
+        .addStageMetrics(...);
+}
+
+@Override
+public void onTaskEnd(SparkListenerTaskEnd te) {
+    String executorId = te.taskInfo().executorId();
+    TaskMetrics tm = te.stageInfo().taskMetrics();
+    long bytesRead = tm.inputMetrics().bytesRead();
+    long serializeTime = tm.resultSerializationTime();
+    ...
+
+    PerformanceMetrics.getInstance()
+        .addExecutorMetrics(...);
+}
+            \end{appcodebox}
+        \end{column}
+
+    \end{columns}
+\end{frame}
+
+
+\section{Orchestration Layer}\label{sec:orchestration_layer}
+\SectionFrame[Airflow: definizione dei DAG, trigger, callback e integrazione con NiFi e Spark per orchestrare i job.]{Orchestration Layer}
+
+\begin{frame}[fragile]{Orchestrazione End-to-End: \texttt{flight\_analysis}}
+    \begin{columns}[c]
+        \begin{column}{0.80\textwidth}
+
+            \begin{itemize}
+                \item \textbf{Obiettivo del Workflow}: Eseguire l'intera pipeline, dalla fase di Ingestion a quella di Processamento.
+
+                \vspace{0.3cm}
+
+                \item \textbf{Workflow Operativo}:
+                \begin{itemize}
+                    \item \texttt{route\_start}: Valutazione della modalità operativa per il branching del flusso: \textit{Ingest}, \textit{Execution}, \textit{Both}.
+                    \item \texttt{trigger\_nifi\_backend}: Generazione del payload JSON e iniezione dei metadati via chiamata REST a NiFi.
+                    \item \texttt{wait\_nifi\_done}: Sincronizzazione asincrona tramite Sensor (polling su variabile aggiornata da NiFi via callback).
+                    \item \texttt{prepare\_spark\_args}: Mapping dei parametri del DAG in argomenti CLI per il job Spark.
+                    \item \texttt{spark\_execution}: Sottomissione del job Spark tramite LivyOperator in modalità client.
+                \end{itemize}
+            \end{itemize}
+
+        \end{column}
+
+        \hfill
+
+        \begin{column}{0.29\textwidth}
+            \centering
+            \includegraphics[width=\linewidth, height=\textheight, keepaspectratio]{../Presentation/graphs/flight_analysis-graph-ver}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Orchestrazione del Benchmarking: EC2 vs EMR}
+    \begin{columns}[c]
+
+        \begin{column}{0.48\textwidth}
+            \begin{itemize}
+                \item \textbf{Obiettivo}: Valutazione sistematica di tutte le combinazioni sugli ambienti di deployment.
+                \item Creazione dinamica di una pipeline sequenziale, garantendo l'isolamento delle risorse per ogni job Spark.
+            \end{itemize}
+
+            % \vspace{0.2cm}
+
+            \begin{pythoncodebox}{Cluster Self-Hosted}
+spark_task = LivyOperator(
+    task_id=task_id,
+    livy_conn_id="livy_default",
+    file=JAR_PATH,
+    class_name=JAR_CLASS,
+    args=[
+        "--query", query,
+        "--backend", backend,
+        "--config", "{{ params.config_file }}",
+        "--input-type", "{{ params.input_type }}",
+        "--output-type", "{{ params.output_type }}",
+        "--metrics-type", "{{ params.metrics_type }}"
+    ],
+    name=f"benchmark-{query}-{backend}",
+    polling_interval=5
+)
+            \end{pythoncodebox}
+        \end{column}
+
+        \hfill
+
+        \begin{column}{0.48\textwidth}
+            \begin{pythoncodebox}{AWS EMR}
+spark_step = {
+    "Name": step_name,
+    "ActionOnFailure": "CONTINUE",
+    "HadoopJarStep": {
+        "Jar": "command-runner.jar",
+        "Args": [
+            "spark-submit", "--deploy-mode", "client",
+            "--class", JAR_CLASS, JAR_PATH,
+            "--query", query, ...
+        ],
+    },
+}
+add_step = EmrAddStepsOperator(
+    task_id=tid,
+    job_flow_id="{{ params.job_flow_id }}",
+    aws_conn_id="aws_default",
+    steps=[spark_step]
+)
+watch_step = EmrStepSensor(
+    task_id=task_id,
+    job_flow_id="{{ params.job_flow_id }}",
+    step_id=f"{{{{ ti.xcom_pull(task_ids='{tid}')[0] }}}}",
+    aws_conn_id="aws_default",
+    poke_interval=30
+)
+            \end{pythoncodebox}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\section{Valutazione Sperimentale}\label{sec:experimental_evaluation}
+\SectionFrame[Setup sperimentale, metriche raccolte, configurazioni testate e risultati di benchmark.]{Valutazione Sperimentale}
+
+\begin{frame}{Metodologia di Benchmarking: EC2 Deployment}
+
+    Ogni combinazione (Query $\times$ Backend $\times$ Ottimizzazione I/O) è stata eseguita 5 volte per garantire la stabilità delle misurazioni.
+
+    \begin{columns}[c]
+
+        \begin{column}{0.48\textwidth}
+            \textbf{Deploy On-promise EC2}:
+                
+            \begin{itemize}
+                \item Airflow e Livy - (1x \texttt{t3.medium})
+                \item NiFi - 1x \texttt{t3.small}
+                \item Grafana e Redis Stack - 1x \texttt{t3.small}
+                \item Databases - 1x \texttt{t3.small}
+                \item Master (HDFS e Spark) - 1x \texttt{t3.small}
+                \item Workers (HDFS e Spark) - 3x \texttt{t3.small}
+            \end{itemize}
+
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[height=0.65\textheight, keepaspectratio]{../Report/graphs/DeploymentView-EC2}
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}{Metodologia di Benchmarking: AWS EMR Deployment}
+
+    Ogni combinazione (Query $\times$ Backend $\times$ Ottimizzazione I/O) è stata eseguita 5 volte per garantire la stabilità delle misurazioni.
+
+    \begin{columns}[c]
+
+        \begin{column}{0.48\textwidth}
+            \textbf{Deploy Managed AWS EMR}:
+                
+            \begin{itemize}
+                \item Airflow e Livy - (1x \texttt{t3.medium})
+                \item NiFi - 1x \texttt{t3.small}
+                \item Grafana e Redis Stack - 1x \texttt{t3.small}
+                \item Databases - 1x \texttt{t3.small}
+                \item Master Node - 1x \texttt{m6g.xlarge}
+                \item Core Nodes - 3x \texttt{m6g.xlarge}
+            \end{itemize}
+
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[height=0.65\textheight, keepaspectratio]{../Report/graphs/DeploymentView-EMR}
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+
+\begin{frame}{Confronto API: RDD vs DataFrame vs SQL}
+
+    \begin{columns}[T]
+
+        \begin{column}{0.48\textwidth}
+            \textbf{Aggregazioni Massive: Q1 e Q2}
+            \begin{itemize}
+                \footnotesize
+                \item DataFrame e SQL mostrano mediane temporali inferiori e una dispersione contratta in ogni ambiente.
+            \end{itemize}
+
+            \vspace{0.15cm}
+
+            \centering
+            \includegraphics[width=0.8\textwidth]{../Results/charts/telemetry/emr/part_prun/panel_emr_q1_boxplot_part_prun}
+            \vskip -0.1cm
+            {\tiny Distribuzione tempi Q1 con partition pruning su EMR}
+
+            \vspace{0.3cm}
+
+            \includegraphics[width=0.8\textwidth]{../Results/charts/telemetry/emr/part_prun/panel_emr_q2_boxplot_part_prun}
+            \vskip -0.1cm
+            {\tiny Distribuzione tempi Q2 con partition pruning su EMR}
+        \end{column}
+
+        \begin{column}{0.50\textwidth}
+            \textbf{Approssimazione Percentili: Q3}
+            \begin{itemize}
+                \footnotesize
+                \item \textbf{Self-Hosted EC2}: RDD con KLL risulta mediamente più veloce.
+                \item \textbf{Managed su EMR}: EMR azzera il vantaggio di RDD e DataFrame riprende il primato.
+            \end{itemize}
+
+            \vspace{0.15cm}
+
+            \centering
+            \includegraphics[width=0.74\textwidth]{../Results/charts/telemetry/ec2/part_prun/panel_ec2_q3_kll_boxplot_part_prun}
+            \vskip -0.1cm
+            {\tiny Distribuzione tempi Q3 con partition pruning e KLL su EC2}
+
+            \vspace{0.2cm}
+
+            \includegraphics[width=0.74\textwidth]{../Results/charts/telemetry/emr/part_prun/panel_emr_q3_kll_boxplot_part_prun}
+            \vskip -0.1cm
+            {\tiny Distribuzione tempi Q3 con partition pruning e KLL su EMR}
+
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}{Ottimizzazione I/O: Pruning vs Pushdown}
+
+    \begin{columns}[T]
+
+        \begin{column}{0.49\textwidth}
+            \begin{itemize}
+                \item \textbf{Predicate Pushdown}: Genera un volume di lettura superiore e tende a sovraccaricare singoli nodi.
+            \end{itemize}
+
+            \vspace{0.2cm}
+
+            \centering
+            \includegraphics[width=0.74\textwidth]{../Results/charts/telemetry/ec2/pred_push/panel_ec2_q1_skew_pred_push}
+            \vskip -0.1cm
+            {\tiny Sbilanciamento I/O con predicate pushdown su EC2 nella Q1}
+
+            \vspace{0.2cm}
+
+            \includegraphics[width=0.74\textwidth]{../Results/charts/telemetry/ec2/pred_push/panel_ec2_q2_skew_pred_push}
+            \vskip -0.1cm
+            {\tiny Sbilanciamento I/O con predicate pushdown su EC2 nella Q2}
+        \end{column}
+
+        \begin{column}{0.49\textwidth}
+            \begin{itemize}
+                \item \textbf{Partition Pruning}: Esclude i file a livello di file system, diminuendo il \textit{Read Skew} fra i nodi.
+            \end{itemize}
+
+            \vspace{0.2cm}
+
+            \centering
+            \includegraphics[width=0.74\textwidth]{../Results/charts/telemetry/ec2/part_prun/panel_ec2_q1_skew_part_prun}
+            \vskip -0.1cm
+                {\tiny Sbilanciamento I/O con partition pruning su EC2 nella Q1}
+
+            \vspace{0.2cm}
+
+            \includegraphics[width=0.74\textwidth]{../Results/charts/telemetry/ec2/part_prun/panel_ec2_q2_skew_part_prun}
+            \vskip -0.1cm
+                {\tiny Sbilanciamento I/O con partition pruning su EC2 nella Q2}
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+% \begin{frame}{Overhead Infrastrutturale: EC2 vs EMR}
+%
+%     \begin{itemize}
+%         \item EMR riduce i tempi assoluti di esecuzione, mantenendo comunque dei tempi di overhead fisiologici.
+%         \item Il vantaggio prestazionale è amplificato dalle risorse hardware nettamente superiori a disposizione.
+%     \end{itemize}
+%
+%     \begin{columns}[T]
+%
+%         \begin{column}{0.49\textwidth}
+%             \centering
+%             \includegraphics[width=\textwidth]{../Results/charts/telemetry/ec2/pred_push/panel_ec2_q1_time_pred_push}
+%             \vskip -0.1cm
+%             {\tiny Overhead di sistema con predicate pushdown su EC2 nella Q1}
+%         \end{column}
+%
+%         \begin{column}{0.49\textwidth}
+%             \centering
+%             \includegraphics[width=\textwidth]{../Results/charts/telemetry/emr/pred_push/panel_emr_q1_time_pred_push}
+%             \vskip -0.1cm
+%             {\tiny Overhead di sistema con predicate pushdown su EMR nella Q1}
+%         \end{column}
+%     \end{columns}
+%
+% \end{frame}
+
+\begin{frame}{Confronto Sketch: KLL vs T-Digest}
+
+    \begin{columns}[T, onlytextwidth]
+
+        \begin{column}{0.48\textwidth}
+            \textbf{KLL Sketch}
+            \begin{itemize}
+                \footnotesize
+                \item Richiede un maggiore impiego di memoria per preservare la struttura a piramide dei livelli.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \textbf{T-Digest}
+            \begin{itemize}
+                \footnotesize
+                \item Altamente compatto in termini di memoria, poiché memorizza unicamente i centroidi.
+            \end{itemize}
+        \end{column}
+
+    \end{columns}
+
+    \vfill
+
+    \begin{columns}[c, onlytextwidth]
+
+        \begin{column}{0.49\textwidth}
+            \centering
+            \includegraphics[height=0.28\textheight]{../Results/charts/telemetry/ec2/part_prun/panel_ec2_q3_kll_shuffle_part_prun_detailed}
+            \vskip -0.1cm
+            {\tiny Volume di Shuffle Read su EC2 per KLL con partition pruning}
+
+            \vspace{0.2cm}
+
+            \includegraphics[height=0.28\textheight]{../Results/charts/telemetry/ec2/part_prun/panel_ec2_q3_kll_boxplot_part_prun_detailed}
+            \vskip -0.1cm
+            {\tiny Tempo di esecuzione su EC2 per KLL con partition pruning}
+        \end{column}
+
+        \hfill
+
+        \begin{column}{0.49\textwidth}
+            \centering
+            \includegraphics[height=0.28\textheight]{../Results/charts/telemetry/ec2/part_prun/panel_ec2_q3_tdigest_shuffle_part_prun_detailed}
+            \vskip -0.1cm
+            {\tiny Volume di Shuffle Read su EC2 per T-Digest con partition pruning}
+
+            \vspace{0.2cm}
+
+            \includegraphics[height=0.28\textheight]{../Results/charts/telemetry/ec2/part_prun/panel_ec2_q3_tdigest_boxplot_part_prun_detailed}
+            \vskip -0.1cm
+            {\tiny Tempo di esecuzione su EC2 per T-Digest con partition pruning}
+        \end{column}
+
+    \end{columns}
+
+\end{frame}
+
+\section{Risultati Analitici}\label{sec:analytical_results}
+\SectionFrame[Presentazione dei grafici principali, tabelle riassuntive e interpretazione degli insight ottenuti.]{Risultati Analitici}
+
+\begin{frame}{Risultati Analitici: Q3 - Percentili Orari}
+
+    \begin{columns}[c]
+
+        \begin{column}{0.53\textwidth}
+            \textbf{Dinamiche Operative}
+            \begin{itemize}
+                \footnotesize
+                \item Le performance degradano sistematicamente nelle fasce serali probabilmente a causa della propagazione a catena dei ritardi.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.53\textwidth}
+            \textbf{Confronto Algoritmico}
+            \begin{itemize}
+                \footnotesize
+                % \item \textbf{KLL}: Maggior footprint spaziale per preservare la struttura a livelli.
+                % \item \textbf{T-Digest}: Altamente efficiente in spazio, ma sconta una maggiore latenza computazionale.
+                \item Convergenza analitica dei risultati tra le euristiche.
+                \item La selezione dipende dai vincoli non funzionali.
+            \end{itemize}
+        \end{column}
+
+    \end{columns}
+
+    \vspace{0.25cm}
+
+    \centering
+    \includegraphics[width=0.93\textwidth]{../Results/charts/result/Q3_percentiles_trend_AA}
+    \includegraphics[width=0.93\textwidth]{../Results/charts/result/Q3_median_distribution_detail_AA}
+
+\end{frame}
+
+\begin{frame}{Risultati Analitici: Q4 - Airline Clustering}
+
+    \begin{columns}[c]
+
+        \begin{column}{0.60\textwidth}
+            \textbf{Profilazione delle Compagnie}
+            \begin{itemize}
+                \footnotesize
+                \item \textbf{C0 - Inefficienza}: \texttt{AA, B6, OO, F9, OH}.
+                Forte propagazione a catena dei ritardi e picchi di cancellazioni ($>6\%$).
+                \item \textbf{C1 - Resilienza}: \texttt{G4}.
+                Forti ritardi per cause esterne, ma altissimo completamento voli (canc. $0.6\%$).
+                \item \textbf{C2 - Virtuosi}: \texttt{UA, NK, DL, MQ, HA, YX, AS, WS}.
+                Stabilità massima e forte capacità di recupero tempo in volo.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.39\textwidth}
+            \includegraphics[width=\textwidth]{../Results/charts/result/Q4_cluster_distribution}
+        \end{column}
+
+    \end{columns}
+
+    \vspace{0.25cm}
+
+    \centering
+    \includegraphics[width=0.80\textwidth]{../Results/charts/result/Q4_cluster_center}
+
+\end{frame}
+
+\begin{frame}{Risultati Analitici: Q1 e Q2 - Performance e Cause}
+    \begin{columns}[T, onlytextwidth]
+
+        \begin{column}{0.48\textwidth}
+            \textbf{Q1: Performance Mensili}
+            \begin{itemize}
+                \footnotesize
+                \item \textbf{DL}: Miglioramento costante.
+                Il ritardo scende e le cancellazioni si stabilizzano sotto lo $0.5\%$.
+                \item \textbf{AA}: Degrado progressivo.
+                Il ritardo sale con un tasso di cancellazione $\sim 1.4\%$.
+            \end{itemize}
+
+            % \vspace{0.15cm}
+            \centering
+            \includegraphics[width=\linewidth, height=0.26\textheight, keepaspectratio]{../Results/charts/result/Q1_average_delay_trend}
+
+            % \vspace{0.1cm}
+            \includegraphics[width=\linewidth, height=0.36\textheight, keepaspectratio]{../Results/charts/result/Q1_cancellation_rate_probabilty}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \textbf{Q2: Decomposizione dei Ritardi}
+            \begin{itemize}
+                \footnotesize
+                \item \textbf{OH}: Peggior vettore per ritardo in arrivo.
+                Forte incapacità di assorbire i ritardi pregressi (\textit{Late Aircraft delay}).
+                \item \textbf{UA}: Altamente virtuoso, ma fortemente esposto alla congestione del traffico aereo (\textit{NAS delay}).
+            \end{itemize}
+
+            % \vspace{0.15cm}
+            \centering
+            \includegraphics[width=1.12\linewidth, height=0.32\textheight, keepaspectratio]{../Results/charts/result/Q2_top10_arrival_delay}
+
+            % \vspace{0.1cm}
+            \includegraphics[width=1.12\linewidth, height=0.32\textheight, keepaspectratio]{../Results/charts/result/Q2_delay_composition}
+        \end{column}
+
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Conclusioni e Sviluppi Futuri}
+
+    \textbf{Conclusioni}
+    \begin{itemize}
+        \item \textbf{Ecosistema Enterprise-Ready}: L'orchestrazione asincrona con Airflow combinata alla modularità di Spark e NiFi garantisce scalabilità e robustezza.
+        \item \textbf{Ottimizzazione dell'I/O}: L'uso congiunto del formato colonnare Parquet e del Partition Pruning diminuisce l'overhead di lettura sul file system distribuito.
+        \item \textbf{Analitica Avanzata e Sostenibile}: L'integrazione di Quantile Sketches e Model Selection automatizzato decodifica dinamiche complesse mantenendo costi computazionali accettabili.
+    \end{itemize}
+
+    \vspace{0.4cm}
+
+    \textbf{Sviluppi Futuri}
+    \begin{itemize}
+        \item \textbf{Architettura Streaming}: Integrazione di Apache Kafka e Spark Structured Streaming per l'acquisizione della telemetria di volo in tempo reale.
+        \item \textbf{Predictive Analytics on-the-fly}: Sfruttare i centroidi dei modelli ML pre-addestrati per classificare la stabilità della rete e prevedere anomalie in tempo reale.
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \vfill
+    \begin{center}
+        \huge \textbf{Grazie per l'attenzione} \\
+        \vspace{1.5cm}
+        \includegraphics[width=0.35\textwidth]{logos/logo_tor_vergata}
+    \end{center}
+    \vfill
+\end{frame}
+
+\end{document}

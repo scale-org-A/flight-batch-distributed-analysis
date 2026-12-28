@@ -1,0 +1,2333 @@
+{
+  "apiVersion": "dashboard.grafana.app/v2",
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "adqgq86",
+    "namespace": "default",
+    "uid": "d9df6044-9555-4f2a-a48d-06be2990d511",
+    "resourceVersion": "1780546191321985",
+    "generation": 1,
+    "creationTimestamp": "2026-06-04T04:09:51Z",
+    "labels": {
+      "grafana.app/deprecatedInternalID": "4241293193105408"
+    },
+    "annotations": {
+      "grafana.app/createdBy": "user:afo32vdnlwe0wf",
+      "grafana.app/folder": "",
+      "grafana.app/saved-from-ui": "Grafana v13.0.1 (a100054f)"
+    }
+  },
+  "spec": {
+    "annotations": [
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "query": {
+            "kind": "DataQuery",
+            "group": "grafana",
+            "version": "v0",
+            "datasource": {
+              "name": "-- Grafana --"
+            },
+            "spec": {}
+          },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "builtIn": true
+        }
+      }
+    ],
+    "cursorSync": "Off",
+    "description": "Detailed monitoring of Spark job execution, data movement, and resource utilization.",
+    "editable": true,
+    "elements": {
+      "panel-2": {
+        "kind": "Panel",
+        "spec": {
+          "id": 2,
+          "title": "Spark vs Wall Clock Execution Time",
+          "description": "Comparison between total real-world time (Wall Clock) and the time spent inside Spark operations. The gap represents driver overhead.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "redis-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "Redis"
+                      },
+                      "spec": {
+                        "command": "ft.search",
+                        "count": 10000,
+                        "keyName": "phaseIdx",
+                        "query": "",
+                        "returnFields": [
+                          "query",
+                          "approach",
+                          "phase",
+                          "wallclock-duration",
+                          "spark-duration"
+                        ],
+                        "searchQuery": "@phase:{EXECUTION}",
+                        "sortBy": "approach",
+                        "sortDirection": "ASC",
+                        "streaming": false,
+                        "type": "search"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "filterByValue",
+                  "spec": {
+                    "options": {
+                      "filters": [
+                        {
+                          "config": {
+                            "id": "equal",
+                            "options": {
+                              "value": "${query_name}"
+                            }
+                          },
+                          "fieldName": "query"
+                        }
+                      ],
+                      "match": "any",
+                      "type": "include"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "convertFieldType",
+                  "spec": {
+                    "options": {
+                      "conversions": [
+                        {
+                          "destinationType": "number",
+                          "targetField": "wallclock-duration"
+                        },
+                        {
+                          "destinationType": "number",
+                          "targetField": "spark-duration"
+                        }
+                      ],
+                      "fields": {}
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "groupBy",
+                  "spec": {
+                    "options": {
+                      "fields": {
+                        "approach": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "duration": {
+                          "aggregations": [
+                            "sum"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "query": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "spark-duration": {
+                          "aggregations": [
+                            "mean"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "wallclock-duration": {
+                          "aggregations": [
+                            "mean"
+                          ],
+                          "operation": "aggregate"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "calculateField",
+                  "spec": {
+                    "options": {
+                      "alias": "overhead-time",
+                      "binary": {
+                        "left": {
+                          "matcher": {
+                            "id": "byName",
+                            "options": "wallclock-duration (mean)"
+                          }
+                        },
+                        "operator": "-",
+                        "right": {
+                          "matcher": {
+                            "id": "byName",
+                            "options": "spark-duration (mean)"
+                          }
+                        }
+                      },
+                      "mode": "binary",
+                      "reduce": {
+                        "reducer": "sum"
+                      },
+                      "replaceFields": false
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "overhead-time": false,
+                        "query": false,
+                        "wallclock-duration (mean)": true
+                      },
+                      "includeByName": {},
+                      "indexByName": {},
+                      "renameByName": {
+                        "approach": "Backend",
+                        "overhead-time": "Wall Clock Overhead",
+                        "query": "Query",
+                        "spark-duration (mean)": "Spark Time",
+                        "wallclock-duration (mean)": "Wall Clock Time"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "13.0.1+security-01",
+            "spec": {
+              "options": {
+                "barRadius": 0,
+                "barWidth": 0.7,
+                "fullHighlight": false,
+                "groupWidth": 0.66,
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "orientation": "horizontal",
+                "showValue": "never",
+                "stacking": "normal",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                },
+                "xField": "Backend",
+                "xTickLabelRotation": 0,
+                "xTickLabelSpacing": 0
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "ms",
+                  "thresholds": {
+                    "mode": "percentage",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 60,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "Duration (ms)",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "gradientMode": "hue",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "fieldMinMax": false
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-3": {
+        "kind": "Panel",
+        "spec": {
+          "id": 3,
+          "title": "I/O Throughput: Bytes Read/Written",
+          "description": "Total volume of data processed by executors, highlighting the external storage impact.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "redis-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "Redis"
+                      },
+                      "spec": {
+                        "command": "ft.search",
+                        "count": 10000,
+                        "keyName": "executorsIdx",
+                        "query": "",
+                        "returnFields": [
+                          "query",
+                          "approach",
+                          "read",
+                          "written",
+                          "shuffleRead",
+                          "shuffleWrite",
+                          "execId"
+                        ],
+                        "searchQuery": "@phase:{EXECUTION}",
+                        "sortBy": "approach",
+                        "sortDirection": "ASC",
+                        "type": "search"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "filterByValue",
+                  "spec": {
+                    "options": {
+                      "filters": [
+                        {
+                          "config": {
+                            "id": "equal",
+                            "options": {
+                              "value": "${query_name}"
+                            }
+                          },
+                          "fieldName": "query"
+                        }
+                      ],
+                      "match": "all",
+                      "type": "include"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "convertFieldType",
+                  "spec": {
+                    "options": {
+                      "conversions": [
+                        {
+                          "destinationType": "number",
+                          "targetField": "read"
+                        },
+                        {
+                          "destinationType": "number",
+                          "targetField": "written"
+                        },
+                        {
+                          "destinationType": "number",
+                          "targetField": "shuffleRead"
+                        },
+                        {
+                          "destinationType": "number",
+                          "targetField": "shuffleWrite"
+                        }
+                      ],
+                      "fields": {}
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "groupBy",
+                  "spec": {
+                    "options": {
+                      "fields": {
+                        "approach": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "execId": {
+                          "aggregations": []
+                        },
+                        "keyName": {
+                          "aggregations": []
+                        },
+                        "query": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "read": {
+                          "aggregations": [
+                            "mean",
+                            "max"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "shuffleRead": {
+                          "aggregations": [
+                            "mean",
+                            "max"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "shuffleWrite": {
+                          "aggregations": [
+                            "mean",
+                            "max"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "timestamp": {
+                          "aggregations": []
+                        },
+                        "written": {
+                          "aggregations": [
+                            "mean",
+                            "max"
+                          ],
+                          "operation": "aggregate"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "approach": false,
+                        "execId": true,
+                        "keyName": true,
+                        "query": true,
+                        "shuffleRead (max)": true,
+                        "shuffleRead (mean)": true,
+                        "shuffleWrite (max)": true,
+                        "shuffleWrite (mean)": true
+                      },
+                      "includeByName": {},
+                      "indexByName": {
+                        "approach": 3,
+                        "execId": 2,
+                        "exec_backend": 4,
+                        "keyName": 0,
+                        "query": 1,
+                        "read": 5,
+                        "written": 6
+                      },
+                      "orderByMode": "manual",
+                      "renameByName": {
+                        "read (max)": "Max Read",
+                        "read (mean)": "Mean Read",
+                        "read (sum)": "Max Read",
+                        "written (max)": "Max Write",
+                        "written (mean)": "Mean Write"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "13.0.1+security-01",
+            "spec": {
+              "options": {
+                "barRadius": 0,
+                "barWidth": 0.97,
+                "fullHighlight": false,
+                "groupWidth": 0.7,
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "orientation": "auto",
+                "showValue": "auto",
+                "stacking": "none",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                },
+                "xField": "approach",
+                "xTickLabelRotation": 0,
+                "xTickLabelSpacing": 0
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "bytes",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "Data Volume",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "execId"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit"
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "pattern": "(.*)",
+                              "result": {
+                                "index": 0,
+                                "text": "Executor ID - $1"
+                              }
+                            },
+                            "type": "regex"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-4": {
+        "kind": "Panel",
+        "spec": {
+          "id": 4,
+          "title": "Shuffle Intensity: Internal Data Exchange",
+          "description": "Bytes read and written during shuffle phases, indicating the degree of data redistribution across the cluster.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "redis-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "Redis"
+                      },
+                      "spec": {
+                        "command": "ft.search",
+                        "count": 10000,
+                        "keyName": "executorsIdx",
+                        "query": "",
+                        "returnFields": [
+                          "query",
+                          "approach",
+                          "read",
+                          "written",
+                          "shuffleRead",
+                          "shuffleWrite",
+                          "execId"
+                        ],
+                        "searchQuery": "@phase:{EXECUTION}",
+                        "sortBy": "approach",
+                        "sortDirection": "ASC",
+                        "type": "search"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "filterByValue",
+                  "spec": {
+                    "options": {
+                      "filters": [
+                        {
+                          "config": {
+                            "id": "equal",
+                            "options": {
+                              "value": "${query_name}"
+                            }
+                          },
+                          "fieldName": "query"
+                        }
+                      ],
+                      "match": "all",
+                      "type": "include"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "convertFieldType",
+                  "spec": {
+                    "options": {
+                      "conversions": [
+                        {
+                          "destinationType": "number",
+                          "targetField": "read"
+                        },
+                        {
+                          "destinationType": "number",
+                          "targetField": "written"
+                        },
+                        {
+                          "destinationType": "number",
+                          "targetField": "shuffleRead"
+                        },
+                        {
+                          "destinationType": "number",
+                          "targetField": "shuffleWrite"
+                        }
+                      ],
+                      "fields": {}
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "groupBy",
+                  "spec": {
+                    "options": {
+                      "fields": {
+                        "approach": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "execId": {
+                          "aggregations": []
+                        },
+                        "keyName": {
+                          "aggregations": []
+                        },
+                        "query": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "read": {
+                          "aggregations": [
+                            "mean",
+                            "max"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "shuffleRead": {
+                          "aggregations": [
+                            "mean",
+                            "max"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "shuffleWrite": {
+                          "aggregations": [
+                            "mean",
+                            "max"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "timestamp": {
+                          "aggregations": []
+                        },
+                        "written": {
+                          "aggregations": [
+                            "mean",
+                            "max"
+                          ],
+                          "operation": "aggregate"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "approach": false,
+                        "execId": true,
+                        "keyName": true,
+                        "query": true,
+                        "read (max)": true,
+                        "read (mean)": true,
+                        "written (max)": true,
+                        "written (mean)": true
+                      },
+                      "includeByName": {},
+                      "indexByName": {
+                        "approach": 3,
+                        "execId": 2,
+                        "exec_backend": 4,
+                        "keyName": 0,
+                        "query": 1,
+                        "read": 5,
+                        "written": 6
+                      },
+                      "orderByMode": "manual",
+                      "renameByName": {
+                        "shuffleRead (max)": "Max Shuffle Read",
+                        "shuffleRead (mean)": "Mean Shuffle Read",
+                        "shuffleWrite (max)": "Max Shuffle Write",
+                        "shuffleWrite (mean)": "Mean Shuffle Write"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "13.0.1+security-01",
+            "spec": {
+              "options": {
+                "barRadius": 0,
+                "barWidth": 0.97,
+                "fullHighlight": false,
+                "groupWidth": 0.7,
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "orientation": "auto",
+                "showValue": "auto",
+                "stacking": "none",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                },
+                "xField": "approach",
+                "xTickLabelRotation": 0,
+                "xTickLabelSpacing": 0
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "bytes",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "Shuffle Data Volume",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "execId"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit"
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "pattern": "(.*)",
+                              "result": {
+                                "index": 0,
+                                "text": "Executor ID - $1"
+                              }
+                            },
+                            "type": "regex"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5,
+          "title": "Executor Workload Skewness (Read)",
+          "description": "Visualizes work imbalance by comparing the mean load with the extra load handled by the most strained executor.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "redis-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "Redis"
+                      },
+                      "spec": {
+                        "command": "ft.search",
+                        "count": 10000,
+                        "keyName": "executorsIdx",
+                        "query": "",
+                        "returnFields": [
+                          "timestamp",
+                          "query",
+                          "approach",
+                          "execId",
+                          "read"
+                        ],
+                        "searchQuery": "@phase:{EXECUTION}",
+                        "sortBy": "approach",
+                        "sortDirection": "ASC",
+                        "type": "search"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "filterByValue",
+                  "spec": {
+                    "options": {
+                      "filters": [
+                        {
+                          "config": {
+                            "id": "equal",
+                            "options": {
+                              "value": "${query_name}"
+                            }
+                          },
+                          "fieldName": "query"
+                        }
+                      ],
+                      "match": "any",
+                      "type": "include"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "convertFieldType",
+                  "spec": {
+                    "options": {
+                      "conversions": [
+                        {
+                          "destinationType": "number",
+                          "targetField": "read"
+                        }
+                      ],
+                      "fields": {}
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "groupBy",
+                  "spec": {
+                    "options": {
+                      "fields": {
+                        "approach": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "execId": {
+                          "aggregations": [
+                            "count"
+                          ]
+                        },
+                        "query": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "read": {
+                          "aggregations": [
+                            "mean",
+                            "max"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "timestamp": {
+                          "aggregations": []
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "calculateField",
+                  "spec": {
+                    "options": {
+                      "alias": "extra_load",
+                      "binary": {
+                        "left": {
+                          "matcher": {
+                            "id": "byName",
+                            "options": "read (max)"
+                          }
+                        },
+                        "operator": "-",
+                        "right": {
+                          "matcher": {
+                            "id": "byName",
+                            "options": "read (mean)"
+                          }
+                        }
+                      },
+                      "mode": "binary",
+                      "reduce": {
+                        "reducer": "sum"
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "query": true,
+                        "read (max)": true
+                      },
+                      "includeByName": {},
+                      "indexByName": {},
+                      "renameByName": {
+                        "extra_load": "Extra Read Load",
+                        "read (mean)": "Mean Read Load"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "13.0.1+security-01",
+            "spec": {
+              "options": {
+                "barRadius": 0,
+                "barWidth": 0.6,
+                "fullHighlight": false,
+                "groupWidth": 0.7,
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
+                "orientation": "auto",
+                "showValue": "never",
+                "stacking": "normal",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                },
+                "xField": "approach",
+                "xTickLabelRotation": 0,
+                "xTickLabelSpacing": 0
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "bytes",
+                  "thresholds": {
+                    "mode": "percentage",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 90,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "Load Distribution (Bytes)",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "gradientMode": "hue",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "read (mean)"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "extra_load"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-6": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6,
+          "title": "Active Mean Executors",
+          "description": "Mean number of compute nodes participating in the job execution.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "redis-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "Redis"
+                      },
+                      "spec": {
+                        "command": "ft.search",
+                        "count": 10000,
+                        "keyName": "executorsIdx",
+                        "query": "",
+                        "returnFields": [
+                          "timestamp",
+                          "query",
+                          "approach",
+                          "execId",
+                          "read"
+                        ],
+                        "searchQuery": "@phase:{EXECUTION}",
+                        "sortBy": "approach",
+                        "sortDirection": "ASC",
+                        "type": "search"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "filterByValue",
+                  "spec": {
+                    "options": {
+                      "filters": [
+                        {
+                          "config": {
+                            "id": "equal",
+                            "options": {
+                              "value": "${query_name}"
+                            }
+                          },
+                          "fieldName": "query"
+                        }
+                      ],
+                      "match": "any",
+                      "type": "include"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "groupBy",
+                  "spec": {
+                    "options": {
+                      "fields": {
+                        "approach": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "execId": {
+                          "aggregations": [
+                            "count",
+                            "max",
+                            "min"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "query": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "read": {
+                          "aggregations": [
+                            "mean",
+                            "max"
+                          ]
+                        },
+                        "timestamp": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "groupBy",
+                  "spec": {
+                    "options": {
+                      "fields": {
+                        "approach": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "execId (count)": {
+                          "aggregations": [
+                            "mean",
+                            "max",
+                            "min"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "query": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "execId (count) (max)": true,
+                        "execId (count) (min)": true,
+                        "query": true,
+                        "read (max)": true
+                      },
+                      "includeByName": {},
+                      "indexByName": {},
+                      "renameByName": {
+                        "execId (count) (max)": "executor_max",
+                        "execId (count) (mean)": "executor_mean",
+                        "execId (count) (min)": "executor_min",
+                        "extra_load": "Extra Read Load",
+                        "read (mean)": "Mean Read Load"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "13.0.1+security-01",
+            "spec": {
+              "options": {
+                "barRadius": 0,
+                "barWidth": 0.4,
+                "fullHighlight": false,
+                "groupWidth": 0.7,
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
+                "orientation": "vertical",
+                "showValue": "always",
+                "stacking": "none",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                },
+                "xField": "approach",
+                "xTickLabelRotation": 45,
+                "xTickLabelSpacing": 0
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "continuous-BlPu"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "Node Count",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "gradientMode": "opacity",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-7": {
+        "kind": "Panel",
+        "spec": {
+          "id": 7,
+          "title": "Stage Breakdown: Latency Analysis",
+          "description": "Heatmap-style matrix showing the duration of individual Spark stages across different backends.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "redis-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "Redis"
+                      },
+                      "spec": {
+                        "command": "ft.search",
+                        "count": 10000,
+                        "keyName": "stagesIdx",
+                        "query": "",
+                        "returnFields": [
+                          "timestamp",
+                          "query",
+                          "approach",
+                          "stageId",
+                          "duration",
+                          "gcTime"
+                        ],
+                        "searchQuery": "@phase:{EXECUTION}",
+                        "sortBy": "approach",
+                        "sortDirection": "ASC",
+                        "streaming": false,
+                        "type": "search"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "filterByValue",
+                  "spec": {
+                    "options": {
+                      "filters": [
+                        {
+                          "config": {
+                            "id": "equal",
+                            "options": {
+                              "value": "${query_name}"
+                            }
+                          },
+                          "fieldName": "query"
+                        }
+                      ],
+                      "match": "any",
+                      "type": "include"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "convertFieldType",
+                  "spec": {
+                    "options": {
+                      "conversions": [
+                        {
+                          "destinationType": "number",
+                          "targetField": "duration"
+                        },
+                        {
+                          "destinationType": "number",
+                          "targetField": "gcTime"
+                        },
+                        {
+                          "destinationType": "number",
+                          "enumConfig": {
+                            "text": []
+                          },
+                          "targetField": "stageId"
+                        }
+                      ],
+                      "fields": {}
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "groupBy",
+                  "spec": {
+                    "options": {
+                      "fields": {
+                        "approach": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "duration": {
+                          "aggregations": [
+                            "mean"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "gcTime": {
+                          "aggregations": [
+                            "mean"
+                          ]
+                        },
+                        "query": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "spark-duration": {
+                          "aggregations": [
+                            "mean"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "stageId": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "timestamp": {
+                          "aggregations": []
+                        },
+                        "wallclock-duration": {
+                          "aggregations": [
+                            "mean"
+                          ],
+                          "operation": "aggregate"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "groupingToMatrix",
+                  "spec": {
+                    "options": {
+                      "columnField": "stageId",
+                      "rowField": "approach",
+                      "valueField": "duration (mean)"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "renameByRegex",
+                  "spec": {
+                    "options": {
+                      "regex": "^(\\d+)$",
+                      "renamePattern": "Stage $1"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {},
+                      "includeByName": {},
+                      "indexByName": {},
+                      "orderBy": [
+                        {
+                          "desc": false,
+                          "type": "name"
+                        }
+                      ],
+                      "orderByMode": "auto",
+                      "renameByName": {
+                        "approach\\stageId": "stage_detail"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "13.0.1+security-01",
+            "spec": {
+              "options": {
+                "barRadius": 0,
+                "barWidth": 0.7,
+                "fullHighlight": false,
+                "groupWidth": 0.66,
+                "legend": {
+                  "calcs": [
+                    "count"
+                  ],
+                  "displayMode": "table",
+                  "placement": "right",
+                  "showLegend": false
+                },
+                "orientation": "horizontal",
+                "showValue": "never",
+                "stacking": "normal",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                },
+                "xField": "approach",
+                "xTickLabelRotation": 0,
+                "xTickLabelSpacing": 0
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "ms",
+                  "thresholds": {
+                    "mode": "percentage",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 60,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic-by-name"
+                  },
+                  "noValue": "0",
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "Latency (ms)",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "fieldMinMax": false
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-8": {
+        "kind": "Panel",
+        "spec": {
+          "id": 8,
+          "title": "Mean Execution Stages",
+          "description": "Average number of logical stages generated by the Spark optimizer for the specific query.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "redis-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "Redis"
+                      },
+                      "spec": {
+                        "command": "ft.search",
+                        "count": 10000,
+                        "keyName": "stagesIdx",
+                        "query": "",
+                        "returnFields": [
+                          "timestamp",
+                          "query",
+                          "approach",
+                          "stageId",
+                          "read"
+                        ],
+                        "searchQuery": "@phase:{EXECUTION}",
+                        "sortBy": "approach",
+                        "sortDirection": "ASC",
+                        "type": "search"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "filterByValue",
+                  "spec": {
+                    "options": {
+                      "filters": [
+                        {
+                          "config": {
+                            "id": "equal",
+                            "options": {
+                              "value": "${query_name}"
+                            }
+                          },
+                          "fieldName": "query"
+                        }
+                      ],
+                      "match": "any",
+                      "type": "include"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "groupBy",
+                  "spec": {
+                    "options": {
+                      "fields": {
+                        "approach": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "execId": {
+                          "aggregations": [
+                            "count",
+                            "max",
+                            "min"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "query": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "read": {
+                          "aggregations": [
+                            "mean",
+                            "max"
+                          ]
+                        },
+                        "stageId": {
+                          "aggregations": [
+                            "count",
+                            "max",
+                            "min"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "timestamp": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "groupBy",
+                  "spec": {
+                    "options": {
+                      "fields": {
+                        "approach": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "execId (count)": {
+                          "aggregations": [
+                            "mean",
+                            "max",
+                            "min"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "query": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "stageId (count)": {
+                          "aggregations": [
+                            "mean",
+                            "max",
+                            "min"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "stageId (sum)": {
+                          "aggregations": [
+                            "mean"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "timestamp": {
+                          "aggregations": []
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "query": true,
+                        "read (max)": true,
+                        "stageId (count) (max)": true,
+                        "stageId (count) (min)": true
+                      },
+                      "includeByName": {},
+                      "indexByName": {},
+                      "renameByName": {
+                        "execId (count) (max)": "executor_max",
+                        "execId (count) (mean)": "executor_mean",
+                        "execId (count) (min)": "executor_min",
+                        "extra_load": "Extra Read Load",
+                        "read (mean)": "Mean Read Load",
+                        "stageId (count) (max)": "stage_min",
+                        "stageId (count) (mean)": "stage_mean",
+                        "stageId (count) (min)": "stage_max"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "13.0.1+security-01",
+            "spec": {
+              "options": {
+                "barRadius": 0,
+                "barWidth": 0.4,
+                "fullHighlight": false,
+                "groupWidth": 0.7,
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
+                "orientation": "vertical",
+                "showValue": "always",
+                "stacking": "none",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                },
+                "xField": "approach",
+                "xTickLabelRotation": 45,
+                "xTickLabelSpacing": 0
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "continuous-viridis"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "Stage Count",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "gradientMode": "opacity",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-9": {
+        "kind": "Panel",
+        "spec": {
+          "id": 9,
+          "title": "Spark Execution Time Distribution",
+          "description": "Box plot analysis of Spark execution times across RDD, DataFrame, and SQL approaches. It displays the statistical distribution (Min, Q1, Median, Q3, Max) of computing times, where the gap visually isolates driver overhead and red markers pinpoint performance anomalies.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "redis-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "Redis"
+                      },
+                      "spec": {
+                        "command": "ft.search",
+                        "count": 10000,
+                        "keyName": "phaseIdx",
+                        "query": "",
+                        "returnFields": [
+                          "query",
+                          "approach",
+                          "phase",
+                          "wallclock-duration",
+                          "spark-duration"
+                        ],
+                        "searchQuery": "@phase:{EXECUTION}",
+                        "sortBy": "approach",
+                        "sortDirection": "ASC",
+                        "streaming": false,
+                        "type": "search"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "filterByValue",
+                  "spec": {
+                    "options": {
+                      "filters": [
+                        {
+                          "config": {
+                            "id": "equal",
+                            "options": {
+                              "value": "${query_name}"
+                            }
+                          },
+                          "fieldName": "query"
+                        }
+                      ],
+                      "match": "any",
+                      "type": "include"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "convertFieldType",
+                  "spec": {
+                    "options": {
+                      "conversions": [
+                        {
+                          "destinationType": "number",
+                          "targetField": "wallclock-duration"
+                        },
+                        {
+                          "destinationType": "number",
+                          "targetField": "spark-duration"
+                        }
+                      ],
+                      "fields": {}
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "groupBy",
+                  "spec": {
+                    "disabled": true,
+                    "options": {
+                      "fields": {
+                        "approach": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "duration": {
+                          "aggregations": [
+                            "sum"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "query": {
+                          "aggregations": [],
+                          "operation": "groupby"
+                        },
+                        "spark-duration": {
+                          "aggregations": [
+                            "mean"
+                          ],
+                          "operation": "aggregate"
+                        },
+                        "wallclock-duration": {
+                          "aggregations": [
+                            "mean"
+                          ],
+                          "operation": "aggregate"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "calculateField",
+                  "spec": {
+                    "disabled": true,
+                    "options": {
+                      "alias": "overhead-time",
+                      "binary": {
+                        "left": {
+                          "matcher": {
+                            "id": "byName",
+                            "options": "wallclock-duration (mean)"
+                          }
+                        },
+                        "operator": "-",
+                        "right": {
+                          "matcher": {
+                            "id": "byName",
+                            "options": "spark-duration (mean)"
+                          }
+                        }
+                      },
+                      "mode": "binary",
+                      "reduce": {
+                        "reducer": "sum"
+                      },
+                      "replaceFields": false
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "keyName": true,
+                        "overhead-time": true,
+                        "phase": true,
+                        "query": true,
+                        "spark-duration": false,
+                        "wallclock-duration": true,
+                        "wallclock-duration (mean)": true
+                      },
+                      "includeByName": {},
+                      "indexByName": {},
+                      "renameByName": {
+                        "approach": "Backend",
+                        "overhead-time": "Wall Clock Overhead",
+                        "query": "Query",
+                        "spark-duration": "Spark Duration",
+                        "spark-duration (mean)": "Spark Time",
+                        "wallclock-duration (mean)": "Wall Clock Time"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "volkovlabs-echarts-panel",
+            "version": "7.2.5",
+            "spec": {
+              "options": {
+                "baidu": {
+                  "callback": "bmapReady",
+                  "key": ""
+                },
+                "editor": {
+                  "format": "auto"
+                },
+                "editorMode": "code",
+                "gaode": {
+                  "key": "",
+                  "plugin": "AMap.Scale,AMap.ToolBar"
+                },
+                "getOption": "// 1. Recupera la serie di dati da Grafana\nconst series = context.panel.data.series[0];\nif (!series || !series.fields) return {};\n\n// 2. Trova le colonne basandoti sulle trasformazioni\nconst backendField = series.fields.find(f => f.name === 'approach');\nconst durationField = series.fields.find(f => f.name === 'spark-duration');\n\nif (!backendField || !durationField) {\n  return { title: { text: \"Errore: Colonne 'approach' o 'spark-duration' non trovate.\", left: \"center\" } };\n}\n\nconst backendTypes = backendField.values.buffer || backendField.values;\nconst durationValues = durationField.values.buffer || durationField.values;\n\n// Usiamo una mappa per raggruppare i tempi dinamicamente in base a cosa c'è nei dati\nconst groupedData = {};\n\nfor (let i = 0; i < backendTypes.length; i++) {\n  const type = String(backendTypes[i]).toUpperCase().trim();\n  const duration = parseInt(durationValues[i], 10);\n\n  if (isNaN(duration)) continue;\n\n  if (!groupedData[type]) {\n    groupedData[type] = [];\n  }\n  groupedData[type].push(duration);\n}\n\n// Funzione per il calcolo statistico completo\nfunction getBoxplotStats(data) {\n  if (!data || data.length === 0) return null;\n\n  const sorted = [...data].sort((a, b) => a - b);\n  const min = sorted[0];\n  const max = sorted[sorted.length - 1];\n\n  if (sorted.length < 3) {\n    const median = sorted.length === 2 ? (sorted[0] + sorted[1]) / 2 : sorted[0];\n    return [min, min, median, max, max];\n  }\n\n  const getPercentile = (p) => {\n    const idx = (sorted.length - 1) * p;\n    const base = Math.floor(idx);\n    const rest = idx - base;\n    if (sorted[base + 1] !== undefined) {\n      return sorted[base] + rest * (sorted[base + 1] - sorted[base]);\n    }\n    return sorted[base];\n  };\n\n  const q1 = getPercentile(0.25);\n  const median = getPercentile(0.5);\n  const q3 = getPercentile(0.75);\n\n  return [min, q1, median, q3, max];\n}\n\n// Mappa dei colori predefiniti per mantenere la coerenza visiva\nconst colorPalette = {\n  'RDD': { color: 'rgba(230, 126, 34, 0.2)', border: '#e67e22' },\n  'DATAFRAME': { color: 'rgba(46, 204, 113, 0.2)', border: '#2ecc71' },\n  'SQL': { color: 'rgba(155, 89, 182, 0.2)', border: '#9b59b6' },\n  'DEFAULT': { color: 'rgba(86, 156, 214, 0.2)', border: '#569cd6' }\n};\n\n// 3. Costruiamo gli array finali SOLO con gli approcci che hanno effettivamente dei dati\nconst activeCategories = [];\nconst boxplotData = [];\n\n// Definiamo l'ordine di preferenza visiva sull'asse X se presenti contemporaneamente\nconst order = ['RDD', 'DATAFRAME', 'SQL'];\nconst availableTypes = Object.keys(groupedData);\n\n// Ordiniamo le categorie attive in base all'ordine standard, aggiungendo eventuali tipi imprevisti\nconst sortedCategories = order.filter(t => availableTypes.includes(t))\n  .concat(availableTypes.filter(t => !order.includes(t)));\n\nsortedCategories.forEach(type => {\n  const stats = getBoxplotStats(groupedData[type]);\n  if (stats) {\n    activeCategories.push(type);\n\n    // Assegna il colore specifico o usa quello di default se l'approccio ha un nome strano\n    const style = colorPalette[type] || colorPalette['DEFAULT'];\n\n    boxplotData.push({\n      value: stats,\n      itemStyle: {\n        color: style.color,\n        borderColor: style.border,\n        borderWidth: 2\n      }\n    });\n  }\n});\n\n// Se non ci sono dati attivi dopo il filtraggio, mostra una schermata vuota pulita\nif (activeCategories.length === 0) {\n  return { title: { text: \"Nessun dato temporale valido disponibile\", left: \"center\", textStyle: { color: '#aaa' } } };\n}\n\n// 4. Configurazione Grafica Finale Dinamica\nreturn {\n  backgroundColor: 'transparent',\n  tooltip: {\n    trigger: 'item',\n    axisPointer: { type: 'shadow' },\n    backgroundColor: 'rgba(30, 30, 30, 0.9)',\n    borderColor: '#569cd6',\n    textStyle: { color: '#fff' }\n  },\n  grid: {\n    left: '8%',\n    right: '8%',\n    bottom: '12%',\n    top: '18%',\n    containLabel: true\n  },\n  xAxis: {\n    type: 'category',\n    data: activeCategories, // 👈 DINAMICO: mostra solo 1, 2 o 3 colonne a seconda dei dati reali\n    axisLine: { lineStyle: { color: '#555', width: 2 } },\n    axisLabel: { textStyle: { color: '#aaa', fontSize: 13 }, margin: 15 },\n    boundaryGap: true\n  },\n  yAxis: {\n    type: 'value',\n    name: 'Durata (ms)',\n    nameTextStyle: { color: '#ccc', fontSize: 12, pad: 10 },\n    scale: true,\n    splitLine: { show: true, lineStyle: { color: '#2c2c2c', type: 'dashed' } },\n    axisLine: { show: true, lineStyle: { color: '#555' } },\n    axisLabel: { textStyle: { color: '#aaa' } }\n  },\n  series: [\n    {\n      name: 'Distribuzione',\n      type: 'boxplot',\n      // Se c'è solo una colonna allarga la candela, altrimenti mantiene una proporzione equilibrata\n      barMaxWidth: activeCategories.length === 1 ? '20%' : '35%',\n      data: boxplotData, // 👈 DINAMICO\n      medianStyle: {\n        color: '#ff3333',\n        width: 3\n      },\n      tooltip: {\n        formatter: function (param) {\n          if (!param.data) return '';\n          const dataValues = param.data.value || param.data;\n\n          const hasCategoryIndex = dataValues.length > 5;\n          const minVal = hasCategoryIndex ? dataValues[1] : dataValues[0];\n          const q1Val = hasCategoryIndex ? dataValues[2] : dataValues[1];\n          const medVal = hasCategoryIndex ? dataValues[3] : dataValues[2];\n          const q3Val = hasCategoryIndex ? dataValues[4] : dataValues[3];\n          const maxVal = hasCategoryIndex ? dataValues[5] : dataValues[4];\n\n          return [\n            '<b>Backend: ' + param.name + '</b><hr style=\"border-color:#555; margin: 5px 0;\">',\n            'Massimo: ' + Math.round(maxVal) + ' ms',\n            'Q3 (75%): ' + Math.round(q3Val) + ' ms',\n            'Mediana (Linea Rossa): ' + Math.round(medVal) + ' ms',\n            'Q1 (25%): ' + Math.round(q1Val) + ' ms',\n            'Minimo: ' + Math.round(minVal) + ' ms'\n          ].join('<br/>');\n        }\n      }\n    }\n  ]\n};",
+                "google": {
+                  "callback": "gmapReady",
+                  "key": ""
+                },
+                "map": "none",
+                "renderer": "canvas",
+                "themeEditor": {
+                  "config": "{}",
+                  "name": "default"
+                },
+                "visualEditor": {
+                  "code": "// 1. Recupera la stringa grezza inviata da Redis/Grafana\nconst series = context.panel.data.series[0];\nif (!series) return {};\n\n// Sostituisci 'value' con il nome reale del campo se la tua query usa un alias\nconst rawDataString = series.fields.find(f => f.name === 'value').values.buffer[0];\nif (!rawDataString) return {};\n\n// 2. Parsing della stringa (Separiamo i tempi per RDD, DATAFRAME e SQL)\nconst rddValues = [];\nconst dataframeValues = [];\nconst sqlValues = [];\n\n// Usiamo una Regex per intercettare pattern come \"8762RDD\" o \"7772DATAFRAME\"\nconst regex = /(\\d+)(RDD|DATAFRAME|SQL)/g;\nlet match;\n\nwhile ((match = regex.exec(rawDataString)) !== null) {\n  const duration = parseInt(match[1], 10);\n  const type = match[2];\n\n  if (type === 'RDD') rddValues.push(duration);\n  if (type === 'DATAFRAME') dataframeValues.push(duration);\n  if (type === 'SQL') sqlValues.push(duration);\n}\n\n// 3. Prepariamo i dati per il Box Plot tramite lo strumento nativo di ECharts\n// Passiamo un array contenente i tre gruppi di dati\nconst boxplotData = echarts.dataTool.prepareBoxplotData([\n  rddValues,\n  dataframeValues,\n  sqlValues\n]);\n\n// 4. Configurazione dell'interfaccia visiva del grafico\nreturn {\n  title: {\n    text: 'Analisi Prestazioni Backend Spark (spark-duration)',\n    left: 'center',\n    textStyle: { color: '#e0e0e0', fontSize: 16 }\n  },\n  tooltip: {\n    trigger: 'item',\n    axisPointer: { type: 'shadow' }\n  },\n  grid: {\n    left: '10%',\n    right: '10%',\n    bottom: '15%',\n    top: '15%'\n  },\n  xAxis: {\n    type: 'category',\n    data: ['RDD', 'DATAFRAME', 'SQL'],\n    axisLine: { lineStyle: { color: '#888' } },\n    axisLabel: { textStyle: { color: '#ccc' } }\n  },\n  yAxis: {\n    type: 'value',\n    name: 'Durata (ms)',\n    nameTextStyle: { color: '#ccc' },\n    splitLine: { show: true, lineStyle: { color: '#333' } },\n    axisLine: { lineStyle: { color: '#888' } },\n    axisLabel: { textStyle: { color: '#ccc' } }\n  },\n  series: [\n    {\n      name: 'Distribuzione Durata',\n      type: 'boxplot',\n      data: boxplotData.boxData,\n      itemStyle: {\n        borderColor: '#569cd6',\n        fill: '#1e1e1e',\n        borderWidth: 2\n      },\n      // Formattiamo il popup al passaggio del mouse per leggere i quartili\n      tooltip: {\n        formatter: function (param) {\n          return [\n            '<b>Backend: ' + param.name + '</b>',\n            'Massimo (Max): ' + param.data[5] + ' ms',\n            'Q3 (75%): ' + param.data[4] + ' ms',\n            'Mediana (50%): ' + param.data[3] + ' ms',\n            'Q1 (25%): ' + param.data[2] + ' ms',\n            'Minimo (Min): ' + param.data[1] + ' ms'\n          ].join('<br/>');\n        }\n      }\n    },\n    {\n      name: 'Outliers',\n      type: 'scatter',\n      data: boxplotData.outliers,\n      itemStyle: { color: '#ff5c5c' }\n    }\n  ]\n};",
+                  "dataset": [],
+                  "series": []
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "fieldMinMax": false
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "kind": "RowsLayout",
+      "spec": {
+        "rows": [
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "Execution Time",
+              "collapse": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 11,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-2"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 11,
+                        "y": 0,
+                        "width": 9,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-9"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 20,
+                        "y": 0,
+                        "width": 4,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-6"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 8,
+                        "width": 20,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-7"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 20,
+                        "y": 8,
+                        "width": 4,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-8"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "Read Loads",
+              "collapse": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 8,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-3"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 8,
+                        "y": 0,
+                        "width": 8,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-4"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 16,
+                        "y": 0,
+                        "width": 8,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-5"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "links": [],
+    "liveNow": false,
+    "preload": false,
+    "tags": [],
+    "timeSettings": {
+      "timezone": "browser",
+      "from": "now-1y",
+      "to": "now",
+      "autoRefresh": "",
+      "autoRefreshIntervals": [
+        "5s",
+        "10s",
+        "30s",
+        "1m",
+        "5m",
+        "15m",
+        "30m",
+        "1h",
+        "2h",
+        "1d"
+      ],
+      "hideTimepicker": false,
+      "fiscalYearStartMonth": 0
+    },
+    "title": "Sky Analytics Engine — Performance & Infrastructure Metrics",
+    "variables": [
+      {
+        "kind": "CustomVariable",
+        "spec": {
+          "name": "query_name",
+          "query": "monthly_performance, arrival_delay_ranking, hourly_delay_percentiles, airline_clustering",
+          "current": {
+            "text": "monthly_performance",
+            "value": "monthly_performance"
+          },
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "label": "Query",
+          "hide": "dontHide",
+          "skipUrlSync": false,
+          "allowCustomValue": false,
+          "valuesFormat": "csv"
+        }
+      }
+    ],
+    "preferences": {
+      "layout": {
+        "kind": "GridLayout",
+        "spec": {
+          "items": []
+        }
+      }
+    }
+  }
+}
